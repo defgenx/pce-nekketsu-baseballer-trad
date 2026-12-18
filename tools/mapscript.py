@@ -49,15 +49,32 @@ def decode(b, a):
 
 
 def table(b):
-    """Message pointers of a bank, or None when header word 11 is not a table."""
+    """(table address, pointers) of a bank, or None when header word 11 is not a table.
+
+    pointers[i] is message $BA = i + 1; None marks an FFFF hole inside the table.
+    """
     t = word(b, ORG + 22)
     if not (ORG <= t < ORG + BANK - 2) or word(b, t) != 0xFFFF:
         return None
     ptrs, a = [], t + 2
     while a < ORG + BANK - 1:
         p = word(b, a)
-        if not (ORG <= p < ORG + BANK) or (ptrs and a >= min(ptrs)):
+        real = [q for q in ptrs if q is not None]
+        if real and a >= min(real):
             break
-        ptrs.append(p)
+        if p == 0xFFFF:
+            ptrs.append(None)
+        elif ORG <= p < ORG + BANK:
+            ptrs.append(p)
+        else:
+            break
         a += 2
+    while ptrs and ptrs[-1] is None:
+        ptrs.pop()
     return t, ptrs
+
+
+def is_text(text):
+    """False for table entries that point at non-text data (tiles, padding)."""
+    lines = text.replace('{FE}', '{FD}').split('{FD}')
+    return '{W' not in text.replace('{W885C}', '') and all(len(l) < 200 for l in lines)

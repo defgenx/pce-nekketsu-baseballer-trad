@@ -197,8 +197,10 @@ def fmt6_maps(d):
         if not tb:
             continue
         t, ptrs = tb
-        for p in sorted(set(ptrs)):
+        for p in sorted(set(q for q in ptrs if q is not None)):
             text, end = M.decode(b, p)
+            if not M.is_text(text):
+                continue
             out.append({'fmt': 'map', 'abs': s * SECTOR + p - M.ORG, 'cap': end - p,
                         'sector': s, 'addr': p, 'slots': [k for k, q in enumerate(ptrs) if q == p],
                         'jp': text})

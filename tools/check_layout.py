@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
-"""Check EN/FR layout: lab script against the Japanese template, quiz line widths.
+"""Check EN/FR layout and character set against the Japanese strings.
 
 Usage: check_layout.py strings.json
-Per line: at most 18 Latin chars (9 cells x 2). Every run of 3+ full-width spaces
+Lab: at most 18 Latin chars per line (9 cells x 2). Every run of 3+ full-width spaces
 in the JP line is a value slot drawn by the game; the same character range must be
 blank in the translation. Page and line counts must match the JP message.
+Quiz: 3 lines of at most 28 chars. Map messages: see mapwrap.problems().
+Every pair-font format may only use pairfont.CHARSET.
 """
 import json
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mapwrap  # noqa: E402
+import pairfont  # noqa: E402
+
+PAIR_FORMATS = ('le', 'dict', 'be', 'quiz', 'quiz_a', 'cmsg', 'map')
 
 CODE = re.compile(r'\{[0-9A-F]{2}\}')
 WIDTH = 18
@@ -71,6 +80,23 @@ def main():
                 if len(t) > QUIZ_WIDTH:
                     print(f"{s['id']} {lang} l{li}: {len(t)} chars: {t!r}")
                     bad += 1
+    for s in strings:
+        if s['fmt'] != 'map':
+            continue
+        for lang in ('en', 'fr'):
+            if s[lang]:
+                for p in mapwrap.problems(s['jp'], s[lang]):
+                    print(f"{s['id']} {lang}: {p}")
+                    bad += 1
+    for s in strings:
+        if s['fmt'] not in PAIR_FORMATS:
+            continue
+        for lang in ('en', 'fr'):
+            text = re.sub(r'\{[^}]*\}', '', s[lang]).replace('\n', '')
+            odd = sorted(set(c for c in text if c not in pairfont.CHARSET))
+            if odd:
+                print(f"{s['id']} {lang}: characters outside the font: {odd}")
+                bad += 1
     print('problems:', bad)
 
 

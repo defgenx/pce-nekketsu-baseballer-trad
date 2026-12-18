@@ -8,7 +8,7 @@ import latinfont
 
 # Glyph ids are positions in this string; at most 128 (one byte per row plane).
 CHARSET = (" ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-           ".,!?'\"-:;()/&+%*~…’àâäçéèêëîïôöùûüœÀÂÇÉÈÊÎÔŒ«»#=<>")
+           ".,!?'\"-:;()/&+%*~…’àâäçéèêëîïôöùûüœÀÂÇÉÈÊÎÔŒ«»#=<>☆")
 assert len(CHARSET) <= 128 and len(set(CHARSET)) == len(CHARSET)
 
 HI = list(range(0xE0, 0xF0)) + list(range(0xF1, 0xFA))
