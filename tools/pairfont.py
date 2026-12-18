@@ -14,8 +14,14 @@ assert len(CHARSET) <= 128 and len(set(CHARSET)) == len(CHARSET)
 HI = list(range(0xE0, 0xF0)) + list(range(0xF1, 0xFA))
 LO = list(range(0x40, 0xFD))
 MAX_CODES = len(HI) * len(LO)
-ROWS = 12
+ROWS = 14       # cell rows 2-15 of the 16-row buffer; the BIOS 12x12 path fills 2-13
 PLANE = 128
+
+
+def lowered(rows):
+    """12-row glyph moved two rows down: its x-height then sits level with the menu
+    cursor, which is placed for 12x12 kana that fill the cell."""
+    return [0, 0] + rows
 
 
 def code_of(n):
@@ -52,10 +58,10 @@ class PairFont:
         return bytes(out)
 
     def planes(self):
-        """12 planes of 128 bytes: plane r, byte g = row r of glyph g, 6 px in bits 7..2."""
+        """ROWS planes of 128 bytes: plane r, byte g = row r of glyph g, 6 px in bits 7..2."""
         out = bytearray(ROWS * PLANE)
         for g, ch in enumerate(CHARSET):
-            rows = latinfont.glyph(ch, 12)
+            rows = lowered(latinfont.glyph(ch, 12))
             for r in range(ROWS):
                 out[r * PLANE + g] = (rows[r] << 2) & 0xFF
         return bytes(out)

@@ -131,9 +131,15 @@ in game on map 2050's manga message (`mame/navrun.sh` with `POKE=`).
   +`0x1DF0` sends codes below `E0` to the BIOS path (`$8B6A`), `F0` to `$8BD2`, and
   builds pair cells itself, then joins the odd-cell shift at `$8B93`. It maps the data
   bank into MPR5 (interrupts off) and restores it.
-- Data: bank `0x70` +`0xAB0`: 12 row planes × 128 bytes (row `r` of glyph `g` at
+- Data: bank `0x70` +`0xAB0`: 14 row planes × 128 bytes (row `r` of glyph `g` at
   `r*128 + g`, 6 px in bits 7–2), then the pair table (2 glyph ids per code).
   One language per patch.
+- Vertical placement: the glyph buffer is 16 rows (4 header bytes = rows 0–1, then
+  2 bytes per row); the BIOS 12×12 path fills rows 2–13, and lines are 16 px apart.
+  Menu cursors cover cell rows 8–14, the lower part of a kana. Latin glyphs are drawn
+  2 rows lower than their 12-row source (capitals on cell rows 5–12, x-height 7–12,
+  descenders down to row 15), so the hook writes 14 rows. `$8B93` shifts odd cells only for
+  rows 2–13, so the hook shifts rows 14–15 itself first.
 - The 16×16 path (`$BE` = 0) is not hooked yet; no text has been seen using it.
 
 Free SSC RAM (`FF` padding of the main program, unchanged in gameplay): bank `0x68`

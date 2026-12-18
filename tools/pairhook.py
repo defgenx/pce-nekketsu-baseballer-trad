@@ -110,9 +110,23 @@ def build(font):
     a.op(0x69, 0x00)
     a.abs16(0x8D, 'm1+2')
     a.abs16(0x8D, 'm2+2')
-    a.op(0xC0, 4 + 2 * PF.ROWS)          # CPY #28
+    a.op(0xC0, 4 + 2 * PF.ROWS)          # CPY #32
     a.branch(0xD0, 'row')
     a.op(0x68, 0x53, 0x20, 0x28)         # PLA / TAM #$20 / PLP
+    # $8B93 shifts odd cells right 4 px but only rows 0-11 (bytes 4-27): shift the rest here.
+    a.op(0xA5, 0xC3, 0x29, 0x01)         # LDA $C3 / AND #1
+    a.branch(0xF0, 'even')               # BEQ even
+    a.op(0xA0, 28)                       # LDY #28
+    a.label('tail')
+    a.op(0xB1, 0xC6, 0x85, 0xD2, 0xC8)   # LDA ($C6),Y / STA $D2 / INY
+    a.op(0xB1, 0xC6, 0x85, 0xD3)         # LDA ($C6),Y / STA $D3
+    a.op(*[0x46, 0xD2, 0x66, 0xD3] * 4)  # (LSR $D2 / ROR $D3) x4
+    a.op(0xA5, 0xD3, 0x91, 0xC6, 0x88)   # LDA $D3 / STA ($C6),Y / DEY
+    a.op(0xA5, 0xD2, 0x91, 0xC6)         # LDA $D2 / STA ($C6),Y
+    a.op(0xC8, 0xC8)                     # INY / INY
+    a.op(0xC0, 4 + 2 * PF.ROWS)          # CPY #32
+    a.branch(0xD0, 'tail')
+    a.label('even')
     a.abs16(0x4C, ORIG_SHIFT)            # JMP $8B93
     a.label('base_lo')
     bases = []
