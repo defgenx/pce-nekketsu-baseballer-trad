@@ -39,7 +39,10 @@ def fmt1_menus(d):
     for sec, off in spots:
         a = sec * SECTOR + off
         end, text = le_string(d, a)
-        out.append({'fmt': 'le', 'abs': a, 'cap': end - a - 2, 'jp': text})
+        r = {'fmt': 'le', 'abs': a, 'cap': end - a - 2, 'jp': text}
+        if (sec, off) == (41, 0x091):
+            r['exact'] = True   # prefix of the manga-exchange slot message
+        out.append(r)
     return out
 
 
@@ -238,10 +241,12 @@ def fmt7_name_tables(d):
 
 
 def main():
+    import ovltext
     d = open(sys.argv[1], 'rb').read()
     # Append new formats at the end: ids are positional and tr/*.tsv refers to them.
     strings = (fmt1_menus(d) + fmt2_dictionary(d) + fmt3_lab(d) + fmt4_quiz(d) +
-               fmt2_messages(d) + fmt5_small(d) + fmt6_maps(d) + fmt7_name_tables(d))
+               fmt2_messages(d) + fmt5_small(d) + fmt6_maps(d) + fmt7_name_tables(d) +
+               ovltext.extract(d))
     for n, s in enumerate(strings):
         s['id'] = n
         s['en'] = ''

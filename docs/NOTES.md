@@ -77,6 +77,35 @@ Commands carry no inline argument; their values come from RAM: `81` player name
    text size there (2862, 3270, 3542, 4494, 5310, 7690, 9322).
 The voiced cutscenes (e.g. sectors 1311–1697, 2959–3681) are audio/animation, no text.
 
+7. **In-place text** (`tools/ovltext.py`, replaced where it stands, never repacked):
+   - Field-menu overlay, sectors 1058–1069, loaded at `$6000` and resident in SSC banks
+     `0x74`–`0x76` (unchanged during play; its `FF` tail `$7EAC`–`$7FFF`, 340 B, is
+     unused). Overlays 1065–1069 point at its strings with `LDA #lo / STA zp / LDA #hi`,
+     so a menu word that outgrows its Japanese length moves to the tail and its
+     immediates follow. Menu words (LE SJIS + `0000`); format-6 messages (shop, inn,
+     guild, save girl, battle start); half-width labels and the 14 Tour towns (fixed 10).
+   - Small menu windows (`X=EA` with x=9, w=3) are one fixed size, 6 cells inside, and
+     their words are drawn at column 10, so those words may take 12 characters.
+   - Number slots in messages are bytes the game fills in at a fixed offset (`$764E` +8,
+     12 B; `$7785` +2, 4 B; inn price `$77BF` +2 holds the ＺＺ placeholder). The text
+     before a slot is padded to exactly that offset; slot bytes stay as on the disc.
+   - Manga exchange, bank `0x69` `$5839`–`$5948`; the trade message `$588F` gets a bat
+     name copied into +8 (`TII $59E5+16k`, 16 B): the six 16-byte LE bat names at
+     `$59E5` have no terminator.
+   - Battle menus, bank sectors 550–553 at `$8000`: blocks of entries `row col LEtext
+     0000`, `FFFF` ends a block. They are reached only through the pointer table
+     `$8CB6`–`$8D0B`. Blocks that fit stay in place, padded with spaces; the four at
+     `$8F14`–`$8F7F` may move into their merged old space plus `$9FD3`–`$9FFF`.
+   - Half-width strings are drawn through the converter at bank `0x6A` `$92AF`: table
+     `$93A0` (sector 42 +`0x13A0`) maps a byte to a small-font code, `#`/`$` prefix
+     dakuten/handakuten tables `$9480`/`$94A0`. Every small-font code `0x41`–`0x96` has
+     a byte, so Latin text goes through the inverse table with no code change.
+
+Leftovers of other builds, not translated: sectors 0–2 (IPL, must stay as is), 19–21
+(a four-doctor weapons lab with BP prices; the game's lab is the Cyborg Lab in map
+dialogue), 30–31 (mecha weapon list), 4404–4425 (robot garage), 4804–5028 (a floating-city
+kiosk), 7682–7685 (gun and holy-sword lines). None is in a file table or loaded.
+
 ## Glyph rendering (hook point)
 
 All text reaches the System Card font fetch `EX_GETFNT` (`JSR $E060`) through the
@@ -131,7 +160,8 @@ is reached only after the intro (~10 min at -nothrottle).
 - Engine for format 3 not yet located.
 - Quiz data from `$C71A` not decoded.
 - Free SSC RAM not checked during battles; 16×16 glyph path not hooked.
-- Small font (format 5) needs lowercase/accented tiles in place of kana codes.
+- Free SSC RAM and the commentary tail (`$9DB0`–`$A000` of sector 566) not yet watched
+  during a battle; the FR commentary spills 43 B into that tail.
 
 ## Translation workflow
 
@@ -142,4 +172,15 @@ is reached only after the intro (~10 min at -nothrottle).
 - `tools/check_layout.py strings.json` must report 0 problems: lab lines ≤ 18 Latin chars
   with value slots kept blank at the JP cell positions; quiz records 3 lines ≤ 28 chars.
 - Ids: 0–4 menus, 5–102 dictionary, 103–126 lab, 127–226 quiz, 227–276 commentary,
-  277–566 small font, 567– map messages.
+  277–566 small font, 567–1541 map messages, 1542–1926 name tables, 1927– in-place text
+  (format 7). New formats are appended at the end.
+- `tools/check_tsv.py strings.json tr/X.tsv` must report 0 problems for every file: it
+  checks widths, byte budgets (format 7 encodes each line), slots, codes and font charset.
+- `tools/build.py LANG work` writes `work/game_LANG.bin/.cue`: map banks, commentary,
+  names, quiz, in-place text, small-font tiles, then the pair hook (last: the pair table
+  holds exactly the pairs the texts use). `chdman createcd` makes the CHD for MAME.
+- Commentary (sector 566): the dictionary pool and the name tables must each stay
+  contiguous (a length is the next pointer minus this one); messages are individually
+  pointed. `tools/cmsginsert.py` splits segments into shared dictionary pieces (all but
+  the last of even length) and puts messages in `$86D9`–`$9314` first, spilling into the
+  `FF` tail `$9DB0`–`$A000` only when needed.

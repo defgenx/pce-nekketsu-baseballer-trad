@@ -16,6 +16,7 @@ import mapwrap  # noqa: E402
 import nameinsert  # noqa: E402
 import smallfont  # noqa: E402
 import pairfont  # noqa: E402
+import ovltext  # noqa: E402
 
 
 def name_problems(s, text):
@@ -28,6 +29,10 @@ def name_problems(s, text):
     if s['fmt'] == 'sjtab' and '{' in text:
         out.append('no {..} codes in name tables')
     return out
+
+
+INPLACE = ('le', 'msg', 'hw', 'lefix', 'bmenu')
+SLOT_CHARS = 16     # widest slot content (a bat name), for line widths
 
 
 def main():
@@ -49,6 +54,10 @@ def main():
             bad += 1
         tr[sid] = (en, fr)
     banks = set()
+    font, inv = pairfont.PairFont(), None
+    if any(by_id[i]['fmt'] in INPLACE for i in tr):
+        iso = open(os.path.join(os.path.dirname(sys.argv[1]), 'track2.iso'), 'rb').read()
+        inv = ovltext.hw_inverse(iso)
     for sid, (en, fr) in tr.items():
         s = by_id[sid]
         for lang, text in (('en', en), ('fr', fr)):
@@ -61,8 +70,17 @@ def main():
                 for p in name_problems(s, text):
                     print(f'{sid} {lang}: {p}')
                     bad += 1
+            if s['fmt'] in INPLACE and text:
+                probs = ovltext.width_problems(s, text) + ovltext.encode_problems(s, text, font, inv)
+                if s['fmt'] == 'msg':
+                    probs += mapwrap.problems(s['jp'].replace('{SLOT}', ''),
+                                              text.replace('{SLOT}', ' ' * SLOT_CHARS))
+                for p in probs:
+                    print(f'{sid} {lang}: {p}')
+                    bad += 1
             plain = re.sub(r'\{[^}]*\}', '', text).replace('\\n', '')
-            charset = smallfont.latin_codes() if s['fmt'] == 'small' else pairfont.CHARSET
+            charset = (smallfont.latin_codes() if s['fmt'] in ('small', 'hw')
+                       else pairfont.CHARSET)
             odd = sorted(set(c for c in plain if c not in charset))
             if odd:
                 print(f'{sid} {lang}: characters outside the font: {odd}')

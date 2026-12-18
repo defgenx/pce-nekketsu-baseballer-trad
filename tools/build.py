@@ -20,6 +20,7 @@ import disc
 import mapinsert
 import mapscript
 import nameinsert
+import ovltext
 import pairfont
 import pairhook
 import smallfont
@@ -36,7 +37,26 @@ def put(iso, at, data):
     iso[at:at + len(data)] = data
 
 
+def quiz_record(old, s, lang, font):
+    lines = s[lang].split('\n')
+    if len(lines) > 3:
+        raise ValueError('%d: more than three lines' % s['id'])
+    rec = bytearray(old)
+    for k in range(3):
+        text = lines[k] if k < len(lines) else ''
+        if len(text) > QUIZ_WIDTH:
+            raise ValueError('%d: line %d longer than %d' % (s['id'], k + 1, QUIZ_WIDTH))
+        body = font.encode_line(text.ljust(QUIZ_WIDTH))
+        assert len(body) == QUIZ_WIDTH
+        rec[32 * k + 2:32 * k + 2 + QUIZ_WIDTH] = body
+    return bytes(rec)
+
+
+QUIZ_WIDTH = 28     # 14 words, two characters each
+
+
 def build(iso, strings, lang):
+    orig_iso = bytes(iso)
     font = pairfont.PairFont()
     report = {}
 
@@ -67,6 +87,15 @@ def build(iso, strings, lang):
     # Name bank: small-font and SJIS item/skill/player names.
     at = nameinsert.BANK_SECTOR * SECTOR
     put(iso, at, nameinsert.build(bytes(iso[at:at + 0x2000]), strings, lang, font))
+
+    # Quiz: 98-byte records, three lines of 14 words after a 2-byte header each.
+    for s in strings:
+        if s['fmt'] in ('quiz', 'quiz_a') and s[lang]:
+            put(iso, s['abs'], quiz_record(bytes(iso[s['abs']:s['abs'] + 98]), s, lang, font))
+
+    # Menus, overlay messages, half-width labels, bat names, battle menus (in place).
+    for at, data in ovltext.build_inplace(bytes(orig_iso), strings, lang, font).items():
+        put(iso, at, data)
 
     # Small-font tiles.
     at = smallfont.FONT_SECTOR * SECTOR
