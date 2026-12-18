@@ -75,7 +75,7 @@ Commands carry no inline argument; their values come from RAM: `81` player name
    at runtime, so they are room for longer text. A message may run past `$BFFF` into the
    next bank (bank 3270, message at `$BE1A` ends at `$C3A6`); the room then ends with it. 7 banks have less than 1.6× their
    text size there (2862, 3270, 3542, 4494, 5310, 7690, 9322).
-The voiced cutscenes (e.g. sectors 1311–1697, 2959–3681) are audio/animation, no text.
+The voiced cutscenes show no text: pictures plus spoken dialogue (see "Voiced cutscenes").
 
 7. **In-place text** (`tools/ovltext.py`, replaced where it stands, never repacked):
    - Field-menu overlay, sectors 1058–1069, loaded at `$6000` and resident in SSC banks
@@ -106,6 +106,19 @@ Leftovers of other builds, not translated: sectors 0–2 (IPL, must stay as is),
 (a four-doctor weapons lab with BP prices; the game's lab is the Cyborg Lab in map
 dialogue), 30–31 (mecha weapon list), 4404–4425 (robot garage), 4804–5028 (a floating-city
 kiosk), 7682–7685 (gun and holy-sword lines). None is in a file table or loaded.
+
+## Voiced cutscenes
+
+- The voice is ADPCM streamed from the data track with `AD_CPLAY` (`$E03F`), rate code
+  `0E` (16 kHz), one clip per scene; pictures are drawn meanwhile, with no on-screen text.
+- The player at bank `0x6E` +`0x022A` reads 10-byte records through `$D0`: `02`,
+  flag, base sector (3 bytes, big-endian), length in sectors (2, big-endian), rate,
+  sector offset (2, big-endian). Sector 35 holds 50 such records, one every 29 bytes
+  from `+0x0F0` to `+0x67D`, each inside a 29-byte scene entry: clips from sector
+  `0x410F` on, about 86 minutes in all; the opening's first is the one at `+0x5B2`.
+  The boot jingle is a separate clip at sector 1698.
+- `tools/adpcm.py ISO SECTOR COUNT RATE OUT.wav` decodes a clip (MSM5205, high nibble
+  first), e.g. for transcription.
 
 ## Glyph rendering (hook point)
 
