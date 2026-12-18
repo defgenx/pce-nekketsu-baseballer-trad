@@ -1,0 +1,676 @@
+# id	en	fr
+277	C 	R 
+278	1B	1B
+279	2B	2B
+280	3B	3B
+281	SS	AC
+282	LF	CG
+283	CF	CC
+284	RF	CD
+285	Team{F2}List	Effectif{F2}
+286	{99}HP{F2}{F2}{98}MV{F2}{F2}{9A}Ord.{F2}{F2}{9B}Subs	{99}HP{F2}{F2}{98}MV{F2}{F2}{9A}Ord.{F2}{F2}{9B}Banc
+287	Eff	Eff
+288	{9D}Equipment{F2}{F2}{04}Key Items	{9D}Matériel {F2}{F2}{04}Précieux
+289	Shoma	Shoma
+290	Daigo	Daigo
+291	Phantom	Phantom
+292	Glover	Glover
+293	Lark	Lark
+294	Battenbo	Battenbo
+295	Shin	Shin
+296	Jenny	Jenny
+297	Giuliano	Giuliano
+298	Robot	Robot
+299	Prez	Déléguée
+300	Widehill	Widehill
+301	Upriver	Upriver
+302	Corn	Maïs
+303	Egg	Œuf
+304	Sports Drink	Boisson iso.
+305	Rice Ball	Onigiri
+306	Okra	Gombo
+307	Low Table	Table basse
+308	Mustard	Moutarde
+309	Caramel	Caramel
+310	Pion. Feather	Plume Pionn.
+311	Mylke	Laict
+312	Tire	Pneu
+313	Rosin Bag	Sac de résine
+314	Heavy Roller	Rouleau lourd
+315	Stamina Drink	Remontant
+316	Vitamin Ball	Balle vitam.
+317	Fighting X	Battant X
+318	Plaster	Pansement
+319	Permit	Laissez-pass.
+320	Ben's Letter	Lettre de Ben
+321	Manga 1	Manga 1
+322	Manga 2	Manga 2
+323	Manga 3	Manga 3
+324	Manga 4	Manga 4
+325	Manga 5	Manga 5
+326	Manga 6	Manga 6
+327	Music Box	Boîte à mus.
+328	Helm of Guts	Gouv. du Cran
+329	Oar of Effort	Rame d'Effort
+330	Silk of Grit	Soie Ténacité
+331	Dark Key	Clé Ténèbres
+332	Ruins Tablet	Tabl. ruines
+333	Pickaxe	Pioche
+334	Rock Drill	Foreuse
+335	Miracle Cure	Remède mirac.
+336	Yamamoto Pic	Photo Yamam.
+337	Pamphlet	Brochure
+338	Rain Crest	Blason Pluie
+339	Password Note	Mot de passe
+340	Cheer Set 1	Kit pom-pom 1
+341	Cheer Set 2	Kit pom-pom 2
+342	Cheer Set 3	Kit pom-pom 3
+343	Megaphone	Mégaphone
+344	Jersey Number	Num. maillot
+345	Warehouse Key	Clé entrepôt
+346	Bracelet	Bracelet
+347	Crystal Key	Clé cristal
+348	Colt's Card	Carte de Colt
+349	Tablet Notes	Notes déchif.
+350	Rookie Bat	Batte novice
+351	Pro Bat	Batte de pro
+352	Owen Bat	Batte Owen
+353	Fighting Bat	Batte battant
+354	Thunder Bat	Batte foudre
+355	Crystal Bat	Batte cristal
+356	Cedar Bat	Batte cèdre
+357	Worldtree Bat	B.Arbre-Monde
+358	Raincloud Bat	Batte Nuées
+359	Crimson Bat	Batte Pourpre
+360	DeepGreen Bat	Batte Vert P.
+361	Violet Bat	Batte Violet.
+362	Jet-Black Bat	Batte de jais
+363	Sorcery Bat	Batte occulte
+364	Light Bat	Batte lumière
+365	Boulder Bat	Batte de Roc
+366	Metal Bat	Batte métal
+367	Golden Bat	Batte en or
+368	Surprise Bat	Batte inouïe
+369	Blizzard Bat	Batte blizz.
+370	Flame Bat	Batte de Feu
+371	Rookie Glove	Gant novice
+372	Pro Glove	Gant de pro
+373	Owen Glove	Gant Owen
+374	Widehill Glv.	Gant Widehill
+375	Pro Mitt	Mitaine pro
+376	1st Base Mitt	Mitaine 1B
+377	Pirate Glove	Gant pirate
+378	Tornado Glove	Gant tornade
+379	Deep Snow Glv	Gant de neige
+380	Gale Glove	Gant rafale
+381	Gale Mitt	Mit. rafale
+382	Breaker Glove	Gant de houle
+383	Cloud Glove	Gant nuages
+384	Cloud Mitt	Mit. nuages
+385	Holy Glove	Gant sacré
+386	Holy Mitt	Mit. sacrée
+387	Rookie Spikes	Cramp. novice
+388	Pro Spikes	Crampons pro
+389	Owen Spikes	Crampons Owen
+390	Earth Spikes	Cramp. Terre
+391	Falcon Spikes	Cramp. faucon
+392	Pirate Spikes	Cramp. pirate
+393	White Spikes	Cramp. blancs
+394	Flame Spikes	Cramp. de feu
+395	Gina's Spikes	Crampons Gina
+396	Holy Spikes	Cramp. sacrés
+397	Cotton Unif.	Tenue coton
+398	Striped Unif.	Tenue rayée
+399	W.Grass Unif.	Tenue d'herbe
+400	Denim Unif.	Tenue en jean
+401	Mesh Unif.	Tenue filet
+402	Leather Unif.	Tenue en cuir
+403	Black Unif.	Tenue noire
+404	Camo Unif.	Tenue camo
+405	Light Unif.	Tenue lumière
+406	Attack	Attaque
+407	Bless Force	Bless Force
+408	Bless Eagle	Bless Eagle
+409	Saint Crush	Saint Crush
+410	Gatling Crush	Gatling Crush
+411	Riot	Riot
+412	Phoenix	Phoenix
+413	Atomic Cross	Atomic Cross
+414	Wind Shower	Wind Shower
+415	Red Crush	Red Crush
+416	Blue Sword	Blue Sword
+417	Aqua Force	Aqua Force
+418	Rock Master	Rock Master
+419	Bolt Attack	Bolt Attack
+420	Dino Power	Dino Power
+421	Gran Power	Gran Power
+422	Veil Sickle	Veil Sickle
+423	Destburn	Destburn
+424	Deathbringer	Deathbringer
+425	Evil Energy	Evil Energy
+426	Pegasus Shot	Pegasus Shot
+427	Stride	Stride
+428	Gigamite	Gigamite
+429	Radish Chop	Coupe-radis
+430	Yamada Swing	Frappe Yamada
+431	Brute Force	Force brute
+432	Tree Toppler	Abat-chêne
+433	Oguri Special	Oguri Special
+434	Mighty Rush	Mighty Rush
+435	Gravity	Gravity
+436	Bio Crush	Bio Crush
+437	Seaman Lariat	Seaman Lariat
+438	Cutter Smash	Cutter Smash
+439	Palm Stroke	Palm Stroke
+440	Sail Buster	Sail Buster
+441	Kid Driver	Kid Driver
+442	Buster Hawk	Buster Hawk
+443	Buntline	Buntline
+444	Mercis Axe	Mercis Axe
+445	Tomahawk	Tomahawk
+446	Buffalo	Buffalo
+447	Sand Cougar	Sand Cougar
+448	Varianty	Varianty
+449	Sky Heart	Sky Heart
+450	Tornado	Tornado
+451	South Cross	South Cross
+452	Bird Force	Bird Force
+453	Moon Falcon	Moon Falcon
+454	Noir Limits	Noir Limits
+455	Desert Blast	Desert Blast
+456	Peacemaker	Peacemaker
+457	Cyclone	Cyclone
+458	Fastball	Balle rapide
+459	Lightng Arrow	Lightng Arrow
+460	Light Spear	Light Spear
+461	Crosswind	Crosswind
+462	Ring-Up	Ring-Up
+463	Excalibur	Excalibur
+464	Holy Magnum	Holy Magnum
+465	Dry Quasar	Dry Quasar
+466	Mad Fire	Mad Fire
+467	Typhoon	Typhoon
+468	Quiet	Quiet
+469	Thunderball	Thunderball
+470	Aqua Missile	Aqua Missile
+471	Bliss	Bliss
+472	Bid	Bid
+473	Mega Bind	Mega Bind
+474	Voltier	Voltier
+475	Zeo Saber	Zeo Saber
+476	Vulcan Fork	Vulcan Fork
+477	Change-Up	Change-Up
+478	Tornado Throw	Lancer trombe
+479	Thunder Throw	Lancer foudre
+480	Hang-Up	Hang-Up
+481	Harrier Ball	Harrier Ball
+482	Splash	Splash
+483	Bayonet	Bayonet
+484	Pit Gray	Pit Gray
+485	Bio Throw	Bio Throw
+486	Seagull	Seagull
+487	Mastman Arrow	Mastman Arrow
+488	Sling Spear	Sling Spear
+489	Pirate Throw	Pirate Throw
+490	Sea Broad	Sea Broad
+491	Elmo's Fire	Elmo's Fire
+492	Condor Shoot	Condor Shoot
+493	Aero Pulsar	Aero Pulsar
+494	Albatross	Albatross
+495	Foresty	Foresty
+496	Hyper Fork	Hyper Fork
+497	Cat's Slider	Cat's Slider
+498	Sunny Shoot	Sunny Shoot
+499	Meltaxis	Meltaxis
+500	Bell Sling	Bell Sling
+501	Arc Throw	Arc Throw
+502	Final Shot	Final Shot
+503	Lone Sinker	Lone Sinker
+504	Canyon Throw	Canyon Throw
+505	Cheer	Acclamer
+506	Encourage	Encourager
+507	Console	Consoler
+508	Cheer Girl G	Pom-pom G
+509	Cheer Girl B	Pom-pom B
+510	Cheer Girl P	Pom-pom P
+511	Shake It Off	T'inquiète
+512	Yell	Hurler
+513	Egg On	Chauffer
+514	Scold	Gronder
+515	Tour	Tour
+516	Fire Up	S'enflammer
+517	Seal	Sceller
+518	Healing	Guérison
+519	Dark Power	Force noire
+520	Buster Hang	Buster Hang
+521	Sand Foot	Sand Foot
+522	Shadow Bless	Shadow Bless
+523	Thunder Soul	Thunder Soul
+524	Sky Cleaver	Fend-le-ciel
+525	Rising Mist	Rising Mist
+526	Shadle	Shadle
+527	Gunnayer	Gunnayer
+528	Moonlit Fang	Croc de lune
+529	Death Doppler	Death Doppler
+530	Evil Knuckle	Evil Knuckle
+531	Giltoll	Giltoll
+532	Abulbast	Abulbast
+533	Telethunder	Telethunder
+534	Linear Sinker	Linear Sinker
+535	Gido Marlin	Gido Marlin
+536	Dead Blue	Dead Blue
+537	DesertMissile	DesertMissile
+538	Torrent Gun	Canon torrent
+539	Hex Flame	Feu maudit
+540	Geinome	Geinome
+541	Fog Wall	Fog Wall
+542	Radiant Slash	Éclair blanc
+543	Beanball	Balle fatale
+544	LV--	LV--
+545	MV--	MV--
+546	EX	EX
+547	NAME	NOM
+548	Eff	Eff
+549	One HP    up	Un  HP    +
+550	All HP    up	Éq. HP    +
+551	All HP{0B}MV max	Éq. HP{0B}MV max
+552	Mgr.	Manag.
+553	Prez	Délég.
+554	One    MV up	Un     MV +
+555	Boss	Chef
+556	Wide.	Wide.
+557	Boss	Chef
+558	Upriv.	Upriv.
+559	Team	Mon
+560	List	club
+561	For all	Sur tous
+562	Eff	Eff
+563	{9D}Equipment	{9D}Matériel
+564	{04}Key Items	{04}Précieux
+565	{9C}Equip	{9C}Équip.
+566	All    PW x2	Éq.    PW x2
+1542	Shoma	Shoma
+1543	Daigo	Daigo
+1544	Phantom	Phantom
+1545	Glover	Glover
+1546	Lark	Lark
+1547	Battenbo	Battenbo
+1548	Shin	Shin
+1549	Jenny	Jenny
+1550	Giuliano	Giuliano
+1551	Robot	Robot
+1552	Prez	Déléguée
+1553	Widehill	Widehill
+1554	Upriver	Upriver
+1555	Corn	Maïs
+1556	Egg	Œuf
+1557	Sports Drink	Boisson isotonique
+1558	Rice Ball	Onigiri
+1559	Okra	Gombo
+1560	Low Table	Table basse
+1561	Mustard	Moutarde
+1562	Caramel	Caramel
+1563	Pioneer's Feather	Plume du Pionnier
+1564	Au~ Fruit	Fruit Aou~
+1565	Mylke	Laict
+1566	Tire	Pneu
+1567	Rosin Bag	Sac de résine
+1568	Heavy Roller	Rouleau lourd
+1569	Stamina Drink	Remontant
+1570	Vitamin Ball	Balle vitaminée
+1571	Fighting Spirit X	Battant X
+1572	Plaster	Pansement
+1573	Permit	Laissez-passer
+1574	Ben Yamada's Letter	Lettre de Ben Yamada
+1575	Manga 1: Basehowler	Manga 1: Basehurleur
+1576	Manga 2: Wrong Pitch	Manga 2: Lancer raté
+1577	Manga 3: Hot Bento	Manga 3: Bento chaud
+1578	Manga 4: Tuna Rollers	Manga 4: Maki Thon FC
+1579	Manga 5: Crazy Horse	Manga 5: Cheval fou
+1580	Manga 6: Grave Giants	Manga 6: Croque-Giants
+1581	Music Box	Boîte à musique
+1582	Helm of Guts	Gouvernail du Cran
+1583	Oar of Effort	Rame de l'Effort
+1584	Silk of Grit	Soie de Ténacité
+1585	Dark Key	Clé des Ténèbres
+1586	Ruins Tablet	Tablette des ruines
+1587	Pickaxe	Pioche
+1588	Rock Drill	Foreuse
+1589	Miracle Cure	Remède miracle
+1590	Yamamoto's Photo	Photo de Yamamoto
+1591	Pamphlet	Brochure
+1592	Rain Crest	Blason de la Pluie
+1593	Password Note	Note du mot de passe
+1594	Cheer Outfit 1	Tenue pom-pom girl 1
+1595	Cheer Outfit 2	Tenue pom-pom girl 2
+1596	Cheer Outfit 3	Tenue pom-pom girl 3
+1597	Megaphone	Mégaphone
+1598	Jersey Number	Numéro de maillot
+1599	Warehouse Key	Clé de l'entrepôt
+1600	Bracelet	Bracelet
+1601	Crystal Key	Clé de cristal
+1602	Colt's Business Card	Carte de Colt
+1603	Tablet Notes	Notes de déchiffrage
+1604	Rookie Bat	Batte de novice
+1605	Pro Bat	Batte de pro
+1606	Owen Bat	Batte Owen
+1607	Fighting Spirit Bat	Batte du battant
+1608	Thunder Bat	Batte de la foudre
+1609	Crystal Bat	Batte de cristal
+1610	1000-Year Cedar Bat	Batte cèdre millénaire
+1611	World Tree Bat	Batte de l'Arbre-Monde
+1612	Rain Cloud Bat	Batte Nuées de Pluie
+1613	Crimson Bat	Batte Pourpre
+1614	Deep Green Bat	Batte Vert Profond
+1615	Violet Bat	Batte Violette
+1616	Jet-Black Bat	Batte de jais
+1617	Sorcery Bat	Batte occulte
+1618	Light Bat	Batte de lumière
+1619	Boulder Bat	Batte de Roc
+1620	Metal Bat	Batte en métal
+1621	Golden Bat	Batte en or
+1622	Surprise Bat	Batte inouïe
+1623	Blizzard Bat	Batte du blizzard
+1624	Flame Bat	Batte de Feu
+1625	Rookie Glove	Gant de novice
+1626	Pro Glove	Gant de pro
+1627	Owen Glove	Gant Owen
+1628	Widehill's Glove	Gant Widehill
+1629	Pro Mitt	Mitaine de pro
+1630	First Base Mitt	Mitaine de premier but
+1631	Pirate Glove	Gant de pirate
+1632	Tornado Glove	Gant tornade
+1633	Deep Snow Glove	Gant de neige
+1634	Gale Glove	Gant rafale
+1635	Gale Mitt	Mitaine rafale
+1636	Breaker Glove	Gant de houle
+1637	Sea of Clouds Glove	Gant mer de nuages
+1638	Sea of Clouds Mitt	Mitaine mer de nuages
+1639	Holy Player's Glove	Gant sacré
+1640	Holy Player's Mitt	Mitaine sacrée
+1641	Rookie Spikes	Crampons de novice
+1642	Pro Spikes	Crampons de pro
+1643	Owen Spikes	Crampons Owen
+1644	Earth Spikes	Crampons de la Terre
+1645	Falcon Spikes	Crampons du faucon
+1646	Pirate Spikes	Crampons de pirate
+1647	Pure White Spikes	Crampons immaculés
+1648	Flame Spikes	Crampons de feu
+1649	Gina's Spikes	Crampons de Gina
+1650	Holy Player's Spikes	Crampons sacrés
+1651	Cotton Uniform	Tenue en coton
+1652	Pinstripe Uniform	Tenue à fines rayures
+1653	White Grass Uniform	Tenue d'herbe blanche
+1654	Denim Uniform	Tenue en jean
+1655	Mesh Uniform	Tenue en filet
+1656	Leather Uniform	Tenue en cuir
+1657	Black Uniform	Tenue noire
+1658	Camouflage Uniform	Tenue camouflage
+1659	Light Uniform	Tenue de lumière
+1660	Attack	Attaque
+1661	Bless Force	Bless Force
+1662	Bless Eagle	Bless Eagle
+1663	Saint Crush	Saint Crush
+1664	Gatling Crush	Gatling Crush
+1665	Riot	Riot
+1666	Phoenix	Phoenix
+1667	Atomic Cross	Atomic Cross
+1668	Wind Shower	Wind Shower
+1669	Red Crush	Red Crush
+1670	Blue Sword	Blue Sword
+1671	Aqua Force	Aqua Force
+1672	Rock Master	Rock Master
+1673	Bolt Attack	Bolt Attack
+1674	Dino Power	Dino Power
+1675	Gran Power	Gran Power
+1676	Veil Sickle	Veil Sickle
+1677	Destburn	Destburn
+1678	Deathbringer	Deathbringer
+1679	Evil Energy	Evil Energy
+1680	Pegasus Shot	Pegasus Shot
+1681	Stride	Stride
+1682	Gigamite	Gigamite
+1683	Radish Chop	Coupe-radis
+1684	Yamada Swing	Frappe Yamada
+1685	Brute Force	Force brute
+1686	Tree Toppler	Abat-chêne
+1687	Oguri Special	Oguri Special
+1688	Mighty Rush	Mighty Rush
+1689	Gravity	Gravity
+1690	Bio Crush	Bio Crush
+1691	Seaman Lariat	Seaman Lariat
+1692	Cutter Smash	Cutter Smash
+1693	Palm Stroke	Palm Stroke
+1694	Sail Buster	Sail Buster
+1695	Kid Driver	Kid Driver
+1696	Buster Hawk	Buster Hawk
+1697	Buntline	Buntline
+1698	Mercis Axe	Mercis Axe
+1699	Tomahawk	Tomahawk
+1700	Buffalo	Buffalo
+1701	Sand Cougar	Sand Cougar
+1702	Varianty	Varianty
+1703	Sky Heart	Sky Heart
+1704	Tornado	Tornado
+1705	Southern Cross	Southern Cross
+1706	Bird Force	Bird Force
+1707	Moon Falcon	Moon Falcon
+1708	Noir Limits	Noir Limits
+1709	Desert Blast	Desert Blast
+1710	Peacemaker	Peacemaker
+1711	Cyclone	Cyclone
+1712	Fastball	Balle rapide
+1713	Lightning Arrow	Lightning Arrow
+1714	Light Spear	Light Spear
+1715	Crosswind	Crosswind
+1716	Ring-Up	Ring-Up
+1717	Excalibur	Excalibur
+1718	Holy Magnum	Holy Magnum
+1719	Dry Quasar	Dry Quasar
+1720	Mad Fire	Mad Fire
+1721	Typhoon	Typhoon
+1722	Quiet	Quiet
+1723	Thunderball	Thunderball
+1724	Aqua Missile	Aqua Missile
+1725	Bliss	Bliss
+1726	Bid	Bid
+1727	Mega Bind	Mega Bind
+1728	Voltier	Voltier
+1729	Zeo Saber	Zeo Saber
+1730	Vulcan Fork	Vulcan Fork
+1731	Change-Up	Change-Up
+1732	Tornado Throw	Lancer trombe
+1733	Thunder God Throw	Lancer du dieu foudre
+1734	Hang-Up	Hang-Up
+1735	Harrier Ball	Harrier Ball
+1736	Splash	Splash
+1737	Bayonet	Bayonet
+1738	Pit Gray	Pit Gray
+1739	Bio Throw	Bio Throw
+1740	Seagull	Seagull
+1741	Mastman Arrow	Mastman Arrow
+1742	Sling Spear	Sling Spear
+1743	Pirate Throw	Pirate Throw
+1744	Sea Broad	Sea Broad
+1745	Elmo's Fire	Elmo's Fire
+1746	Condor Shoot	Condor Shoot
+1747	Aero Pulsar	Aero Pulsar
+1748	Albatross	Albatross
+1749	Foresty	Foresty
+1750	Hyper Fork	Hyper Fork
+1751	Cat's Slider	Cat's Slider
+1752	Sunny Shoot	Sunny Shoot
+1753	Meltaxis	Meltaxis
+1754	Bell Sling	Bell Sling
+1755	Arc Throw	Arc Throw
+1756	Final Shot	Final Shot
+1757	Lone Sinker	Lone Sinker
+1758	Canyon Throw	Canyon Throw
+1759	Cheer	Acclamer
+1760	Encourage	Encourager
+1761	Console	Consoler
+1762	Cheer Girl G	Pom-pom girl G
+1763	Cheer Girl B	Pom-pom girl B
+1764	Cheer Girl P	Pom-pom girl P
+1765	Shake It Off	T'inquiète
+1766	Yell	Hurler
+1767	Egg On	Chauffer
+1768	Scold	Gronder
+1769	Tour	Tour
+1770	Fire Up	S'enflammer
+1771	Seal	Sceller
+1772	Healing	Guérison
+1773	Dark Power	Force noire
+1774	Buster Hang	Buster Hang
+1775	Sand Foot	Sand Foot
+1776	Shadow Bless	Shadow Bless
+1777	Thunder Soul	Thunder Soul
+1778	Sky Cleaver	Fend-le-ciel
+1779	Rising Mist	Rising Mist
+1780	Shadle	Shadle
+1781	Gunnayer	Gunnayer
+1782	Moonlight Fang	Croc de lune
+1783	Death Doppler	Death Doppler
+1784	Evil Knuckle	Evil Knuckle
+1785	Giltoll	Giltoll
+1786	Abulbast	Abulbast
+1787	Telethunder	Telethunder
+1788	Linear Sinker	Linear Sinker
+1789	Gido Marlin	Gido Marlin
+1790	Dead Blue	Dead Blue
+1791	Desert Missile	Desert Missile
+1792	Torrent Cannon	Canon torrent
+1793	Hex Flame	Feu maudit
+1794	Geinome	Geinome
+1795	Fog Wall	Fog Wall
+1796	Radiant Slash	Éclair blanc
+1797	Beanball	Balle fatale
+1798	Wobbly	Flagada
+1799	Ka-Pop	Plop
+1800	Hinder	Hinder
+1801	Scat	Scat
+1802	Wild Pitch	Lancer Fou
+1803	Bat Goblin	Gobelin à Batte
+1804	Orc Batter	Orc Frappeur
+1805	Magic Pitcher	Lanceur Magique
+1806	Baseball Zombie	Zombie Joueur
+1807	Scrapman	Homme-Ferraille
+1808	Break Ball	Balle Cassante
+1809	Living Ball	Balle Vivante
+1810	Scorpion Baller	Joueur Scorpion
+1811	Sand Player	Joueur de Sable
+1812	Ball Cavalier	Cavalier-Balle
+1813	Imp	Diablotin
+1814	Bat Dancer	Danseur à Batte
+1815	Ball Bard	Poète-Balle
+1816	Flame Eye	Œil de Feu
+1817	Yeti	Yéti
+1818	Iceman	Homme de Glace
+1819	Quetzal	Quetzal
+1820	Manitou	Manitou
+1821	Dead Scorpio	Dead Scorpio
+1822	Wraith Player	Joueur Spectral
+1823	Monkey Man	Homme-Singe
+1824	Jagd Batter	Jagd Frappeur
+1825	Schmeisser	Schmeisser
+1826	Messager	Messager
+1827	Leopard	Léopard
+1828	Synchronizer	Synchroniseur
+1829	Bat Manta	Bat Manta
+1830	Waterman	Homme des Eaux
+1831	Orc Ace	As des Orcs
+1832	Bat Soldier	Soldat-Batte
+1833	Rock Player	Joueur de Roc
+1834	Hexball Master	Mage Maléfique
+1835	Bone Warrior	Guerrier d'Os
+1836	Hexball Bug	Larve Maléfique
+1837	Ninja	Ninja
+1838	Ball Knight	Chevalier-Balle
+1839	Slugger Goblin	Gobelin Cogneur
+1840	Dragon Batter	Dragon Frappeur
+1841	Bash-Bash	Paf-Paf
+1842	Player Turtle	Tortue Joueuse
+1843	Shot	Tireur
+1844	Ushi-Oni	Ushi-Oni
+1845	Myconid	Myconide
+1846	Blobman	Homme-Blob
+1847	Mudfoot	Pied-de-Boue
+1848	Death Ball	Balle Mortelle
+1849	Shot Cobra	Cobra Tireur
+1850	Beanball God	Dieu Fatal
+1851	Mud Eye	Œil de Boue
+1852	Berserker	Berserker
+1853	Tiger Bass	Tiger Bass
+1854	Ball Tank	Char-Balle
+1855	Ballking Dragon	Dragon Empereur
+1856	Airman	Homme des Airs
+1857	Dark Eye	Œil des Ténèbres
+1858	Ghost Batter	Frappeur Fantôme
+1859	Undead Pitcher	Lanceur Revenant
+1860	Pre-Chimera	Pré-Chimère
+1861	Harimao	Harimao
+1862	Baseborg Lady	Baseborg Lady
+1863	Ultima Fighter	Ultima Fighter
+1864	Final Dragon	Dragon Final
+1865	Gargrand	Gargrand
+1866	Valbon	Valbon
+1867	Baseborg Amanda	Baseborg Amanda
+1868	Wooden Player	Joueur de Bois
+1869	Ball Soldier	Soldat-Balle
+1870	Baseball Robot	Robot Baseball
+1871	Slugger Troll	Troll Cogneur
+1872	Dragoon 1	Dragoon 1
+1873	Dragoon 2	Dragoon 2
+1874	Dragoon 3	Dragoon 3
+1875	Dragoon 4	Dragoon 4
+1876	Shela	Shela
+1877	Gomez	Gomez
+1878	Gomez 2	Gomez 2
+1879	Gailman 1	Gailman 1
+1880	Gailman 2	Gailman 2
+1881	Stickball Oni	Oni Bâton-Balle
+1882	Spirit Yamamoto	Ombre Yamamoto
+1883	Spirit B. Yamada	Ombre Ben Yamada
+1884	Spirit Roddy	Ombre Roddy
+1885	Spirit Sen Oguri	Ombre Sen Oguri
+1886	Spirit Rick M.	Ombre Rick M.
+1887	Spirit Kirk Mild	Ombre Kirk Mild
+1888	Spirit J. Silver	Ombre J. Silver
+1889	Spirit Dantetsu	Ombre Dantetsu
+1890	Dark Guard	Garde Noir
+1891	Kraken Player	Joueur Kraken
+1892	Nemesis 1	Nemesis 1
+1893	Nemesis 2	Nemesis 2
+1894	Owen Guard	Garde Owen
+1895	Brocken	Brocken
+1896	Uranus	Uranus
+1897	Aaron 1	Aaron 1
+1898	Aaron 2	Aaron 2
+1899	Ultimate	Ultimate
+1900	Sadie	Sadie
+1901	Reiji Kaido	Reiji Kaido
+1902	Reisel	Reisel
+1903	Dark Baseballer1	Baseb. Noir 1
+1904	Dark Baseballer2	Baseb. Noir 2
+1905	Dark Baseballer3	Baseb. Noir 3
+1906	Dark Baseballer4	Baseb. Noir 4
+1907	Dark Baseballer5	Baseb. Noir 5
+1908	Phantom 1	Phantom 1
+1909	Battenbo 1	Battenbo 1
+1910	Jenny 1	Jenny 1
+1911	Wooden Player	Joueur de Bois
+1912	Imp	Diablotin
+1913	Quetzal	Quetzal
+1914	Schmeisser	Schmeisser
+1915	Bat Dancer	Danseur à Batte
+1916	Leopard	Léopard
+1917	Ball Knight	Chevalier-Balle
+1918	Waterman	Homme des Eaux
+1919	Blobman	Homme-Blob
+1920	Manitou	Manitou
+1921	Myconid	Myconide
+1922	Dragon Batter	Dragon Frappeur
+1923	Ultima Fighter	Ultima Fighter
+1924	Undead Pitcher	Lanceur Revenant
+1925	Ninja	Ninja
+1926	Baseball Robot	Robot Baseball

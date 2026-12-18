@@ -26,7 +26,7 @@ local function release() for _, fld in pairs(f) do fld:set_value(0) end end
 emu.register_frame_done(function()
   n = n + 1
   if n == 2 then m:load(os.getenv("STATE") or "hub") return end
-  if n == 3 and os.getenv("POKE") then
+  if n == tonumber(os.getenv("POKEAT") or "3") and os.getenv("POKE") then
     -- POKE file: lines "<physical address hex> <bytes hex>", written after the state loads.
     for line in io.lines(os.getenv("POKE")) do
       local a, hex = line:match("^(%x+) (%x+)$")

@@ -207,11 +207,41 @@ def fmt6_maps(d):
     return out
 
 
+# Name tables printed by RAM service $26: (sector of the 8 KB bank, table address, role).
+# The same service prints the commentary dictionary (fmt2_dictionary).
+SJIS_TABLES = [
+    (46, 0x8199, 'player names'),
+    (46, 0x8C89, 'item and skill names'),
+    (566, 0x8BF2, 'enemy names'),
+    (566, 0x8FA8, 'boss names'),
+]
+
+
+def fmt7_name_tables(d):
+    """SJIS name tables: LE pointers, entry k runs from ptr[k] to ptr[k+1] (no terminator).
+
+    The table ends where the first string starts. Empty entries are skipped.
+    """
+    out = []
+    for sec, tab, role in SJIS_TABLES:
+        base = sec * SECTOR
+        ptrs, a = [], tab
+        while not ptrs or a < min(ptrs):
+            ptrs.append(d[base + a - 0x8000] | d[base + a - 0x8000 + 1] << 8)
+            a += 2
+        for k in range(len(ptrs) - 1):
+            lo, hi = base + ptrs[k] - 0x8000, base + ptrs[k + 1] - 0x8000
+            if hi > lo:
+                out.append({'fmt': 'sjtab', 'abs': lo, 'cap': hi - lo, 'table': tab,
+                            'sector': sec, 'index': k, 'role': role, 'jp': sjis_le(d[lo:hi])})
+    return out
+
+
 def main():
     d = open(sys.argv[1], 'rb').read()
     # Append new formats at the end: ids are positional and tr/*.tsv refers to them.
     strings = (fmt1_menus(d) + fmt2_dictionary(d) + fmt3_lab(d) + fmt4_quiz(d) +
-               fmt2_messages(d) + fmt5_small(d) + fmt6_maps(d))
+               fmt2_messages(d) + fmt5_small(d) + fmt6_maps(d) + fmt7_name_tables(d))
     for n, s in enumerate(strings):
         s['id'] = n
         s['en'] = ''

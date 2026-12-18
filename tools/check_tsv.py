@@ -13,7 +13,21 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapinsert  # noqa: E402
 import mapwrap  # noqa: E402
+import nameinsert  # noqa: E402
+import smallfont  # noqa: E402
 import pairfont  # noqa: E402
+
+
+def name_problems(s, text):
+    out = []
+    if nameinsert.cells(text) > nameinsert.limit(s):
+        out.append(f'{nameinsert.cells(text)} cells, limit {nameinsert.limit(s)}')
+    codes = re.findall(r'\{[0-9A-F]{2}\}', s['jp'])
+    if s['fmt'] == 'small' and re.findall(r'\{[0-9A-F]{2}\}', text) != codes:
+        out.append(f'codes {codes} must stay, in order')
+    if s['fmt'] == 'sjtab' and '{' in text:
+        out.append('no {..} codes in name tables')
+    return out
 
 
 def main():
@@ -43,8 +57,13 @@ def main():
                 for p in mapwrap.problems(s['jp'], text):
                     print(f'{sid} {lang}: {p}')
                     bad += 1
+            if s['fmt'] in ('small', 'sjtab') and text:
+                for p in name_problems(s, text):
+                    print(f'{sid} {lang}: {p}')
+                    bad += 1
             plain = re.sub(r'\{[^}]*\}', '', text).replace('\\n', '')
-            odd = sorted(set(c for c in plain if c not in pairfont.CHARSET))
+            charset = smallfont.latin_codes() if s['fmt'] == 'small' else pairfont.CHARSET
+            odd = sorted(set(c for c in plain if c not in charset))
             if odd:
                 print(f'{sid} {lang}: characters outside the font: {odd}')
                 bad += 1
