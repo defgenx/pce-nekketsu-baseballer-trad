@@ -1,6 +1,7 @@
 # Game data stays local: never commit disc images, dumps, states or extracted text.
 work/
-mame/
+mame/*
+!mame/*.lua
 mesen-dl/
 mesen/
 .venv/
