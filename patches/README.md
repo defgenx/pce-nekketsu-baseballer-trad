@@ -18,7 +18,27 @@ chdman extractcd -i "Nekketsu Legend - Baseballer (Japan).chd" -o game.cue -ob g
 `game.bin` must be 351,934,464 bytes with CRC32 `820B10F0`. A patcher that reads BPS
 (Flips, beat, or the online ROM Patcher JS) checks this and refuses any other file.
 
-## Applying
+## Analogue Pocket: the builder
+
+Each release also carries `nekketsu-pocket` (macOS, Windows, Linux). It holds both
+patches and needs nothing else installed. Put it next to the Japanese CHD (or its
+cue/bin files) and run it:
+
+```
+./nekketsu-pocket                          # finds the disc next to itself, makes both languages
+./nekketsu-pocket game.chd --lang fr --out /Volumes/POCKET
+```
+
+It checks the disc, patches it and writes `Assets/pcecd/common/Nekketsu Legend -
+Baseballer (English)/` and `(French)/`: one bin per track and a cue sheet, the layout
+the PC Engine CD core reads. Copy that `Assets` folder to the root of the SD card (or
+give the card as `--out`). The core also needs the Super System Card 3.0 BIOS.
+
+On macOS the downloaded file is not signed: run `chmod +x nekketsu-pocket` and
+`xattr -d com.apple.quarantine nekketsu-pocket` once, or right-click it and choose Open.
+The source is `tools/pocket/` (`cargo build --release`).
+
+## Applying by hand
 
 1. Patch `game.bin` with one `.bps` file, saving the result as, say, `game_en.bin`.
 2. Copy `game.cue` to `game_en.cue` and change its `FILE` line to `"game_en.bin"`.

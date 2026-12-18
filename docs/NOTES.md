@@ -208,6 +208,13 @@ is reached only after the intro (~10 min at -nothrottle).
 - `tools/build.py LANG work` writes `work/game_LANG.bin/.cue`: map banks, commentary,
   names, quiz, in-place text, small-font tiles, then the pair hook (last: the pair table
   holds exactly the pairs the texts use). `chdman createcd` makes the CHD for MAME.
+- `tools/mkbps.py work/game.bin work/game_LANG.bin patches/…_LANG.bps` writes a patch
+  (`--apply` checks it). `tools/pocket/` (Rust) embeds both patches at build time, so
+  regenerate them before building it; it rebuilds the chdman single image from the CHD
+  or a cue (CHD audio is big-endian, tracks padded to 4 frames), checks CRC32 `820B10F0`
+  and splits the patched image at each track's first stored frame.
+  `.github/workflows/pocket.yml` builds it on each published release and attaches the
+  binaries (run it by hand with a tag for an existing release).
 - Commentary (sector 566): the dictionary pool and the name tables must each stay
   contiguous (a length is the next pointer minus this one); messages are individually
   pointed. `tools/cmsginsert.py` splits segments into shared dictionary pieces (all but
