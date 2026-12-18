@@ -30,7 +30,7 @@ jobs:
             asset: nekketsu-pocket-linux
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build (macOS, arm64 + x86_64)
         if: runner.os == 'macOS'
         working-directory: tools/pocket
