@@ -77,6 +77,8 @@ def build(iso, strings, lang):
     at = cmsginsert.FILE_SECTOR * SECTOR
     try:
         data, info = cmsginsert.build(bytes(iso[at:at + 0x2000]), strings, lang, font)
+        if info['tail']:    # the FF tail is not proven free during battles
+            raise OverflowError('commentary uses %d tail bytes; shorten it' % info['tail'])
         put(iso, at, data)
         report['commentary'] = info
     except OverflowError as e:

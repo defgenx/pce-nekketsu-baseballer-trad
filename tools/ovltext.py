@@ -53,6 +53,9 @@ HW = [(OVL, a, None) for a in (
     0x7ABD)] + [(OVL, 0x79A0 + 11 * k, 10) for k in range(14)] + [
     ((66, 0x0000), a, None) for a in (0x641, 0x648, 0x64F)]
 
+# Labels with a field drawn right after them: most visible characters.
+HW_LIMIT = {0x7582: 8}      # "next level" label, the EX count follows at column 10
+
 BAT_NAMES = [(MANGA, 0x59E5 + 16 * k) for k in range(6)]
 
 BMENU = (550, 0x8000)       # battle program bank holding the menu blocks
@@ -159,6 +162,8 @@ def extract(d):
         x = abs_of(where, a)
         j = d.index(b'\0', x)
         r = {'fmt': 'hw', 'abs': x, 'cap': width or j - x, 'jp': hw_decode(d[x:j], table)}
+        if a in HW_LIMIT:
+            r['limit'] = HW_LIMIT[a]
         out.append(r)
     for where, a in BAT_NAMES:
         x = abs_of(where, a)
@@ -200,8 +205,11 @@ def extract_bmenu(d):
 
 
 def bmenu_limit(s):
-    """Most Latin characters: twice the Japanese cells, or 8 for a block that may move."""
-    return 8 if s['block'] in RELOCATABLE else s['cap']
+    """Most Latin characters. The panels are not seen yet, so an entry keeps its Japanese
+    width, except first-column skill entries, which may fill the 4 cells before column 18."""
+    if s['block'] in (0x8F26, 0x8F4C) and s['col'] == 10:
+        return 8
+    return s['cap']
 
 
 def build_bmenu(d, strings, lang, font):
@@ -332,8 +340,8 @@ def width_problems(s, text):
     out = []
     if s['fmt'] == 'msg' and 'slot' in s and text.count('{SLOT}') != 1:
         out.append('{SLOT} must appear once')
-    if s['fmt'] == 'hw' and len(smallfont.encode(text)) > s['cap']:
-        out.append('%d chars, limit %d' % (len(smallfont.encode(text)), s['cap']))
+    if s['fmt'] == 'hw' and len(smallfont.encode(text)) > s.get('limit', s['cap']):
+        out.append('%d chars, limit %d' % (len(smallfont.encode(text)), s.get('limit', s['cap'])))
     if s['fmt'] in ('lefix',) and len(text) > s['cap']:
         out.append('%d chars, limit %d' % (len(text), s['cap']))
     if s['fmt'] == 'le' and len(text) > s.get('limit', s['cap']):

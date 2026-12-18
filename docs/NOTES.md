@@ -96,6 +96,7 @@ The voiced cutscenes (e.g. sectors 1311–1697, 2959–3681) are audio/animation
      0000`, `FFFF` ends a block. They are reached only through the pointer table
      `$8CB6`–`$8D0B`. Blocks that fit stay in place, padded with spaces; the four at
      `$8F14`–`$8F7F` may move into their merged old space plus `$9FD3`–`$9FFF`.
+     `$8F80` is not free: the printer (`$8C65`) copies 14 bytes from it to `$BA`.
    - Half-width strings are drawn through the converter at bank `0x6A` `$92AF`: table
      `$93A0` (sector 42 +`0x13A0`) maps a byte to a small-font code, `#`/`$` prefix
      dakuten/handakuten tables `$9480`/`$94A0`. Every small-font code `0x41`–`0x96` has
@@ -160,8 +161,12 @@ is reached only after the intro (~10 min at -nothrottle).
 - Engine for format 3 not yet located.
 - Quiz data from `$C71A` not decoded.
 - Free SSC RAM not checked during battles; 16×16 glyph path not hooked.
-- Free SSC RAM and the commentary tail (`$9DB0`–`$A000` of sector 566) not yet watched
-  during a battle; the FR commentary spills 43 B into that tail.
+- No battle has been reached in MAME (nor a way out of the first room: the Prez in the
+  exit gap only talks from the JP `door.sta` spot). Battles start from map events: the
+  event interpreter (`$9973`, jump table `$997C`, type `$BD & 0x1F`) runs type 23 at
+  `$9C18`, which reads the event's battle bytes (+`0x17` kind, 5 = encounter shown by
+  `$9CC3`) and returns the kind in `$BB`. Until a battle is seen, battle menu entries
+  keep their Japanese width and the build refuses commentary in the sector-566 tail.
 
 ## Translation workflow
 

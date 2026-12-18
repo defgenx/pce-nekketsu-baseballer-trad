@@ -137,6 +137,7 @@ games, turn any spot into a ballpark and pay prize money for wins.
 | ベースボーラー (god) | the Baseballer | le Baseballeur | one of two gods, with the Dark Baseballer |
 | 霊球界 | the Spirit Ball Realm | le Royaume des Esprits du Baseball |
 | 聖打 | Holy Swing | frappe sacrée |
+| 聖打/魔打, 聖球/魔球 (battle menu, 4 letters) | Holy / Dark | Béni / Noir |
 | ブレスフォース | Bless Force | Bless Force |
 | 先駆者 | the Pioneers | les Pionniers |
 | トライデント | the Trident (the three legendary bats) | le Trident |

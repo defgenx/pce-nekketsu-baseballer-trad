@@ -62,7 +62,7 @@
 1987	Spikes	Cramp.
 1988	BALL.	BALLE
 1989	NAME	NOM
-1990	To next LV	Niv. suiv.
+1990	Next LV	Encore
 1991	EX	EX
 1992	HP	HP
 1993	MV	MV
@@ -137,14 +137,14 @@
 2062	Prez	Délég.
 2063	Widehill	Widehill
 2064	Upriver	Upriver
-2065	Use	Utiliser
-2066	Equip	Équiper
+2065	Use	Util
+2066	Gear	Équ.
 2067	Normal	Normal
 2068	Secret	Secret
-2069	Holy	Sacré
-2070	Magic	Magique
+2069	Holy	Béni
+2070	Dark	Noir
 2071	Normal	Normal
 2072	Breaking	Effet
-2073	Holy	Sacrée
-2074	Magic	Magique
-2075	Who?	À qui ?
+2073	Holy	Béni
+2074	Dark	Noir
+2075	Who?	Qui ?

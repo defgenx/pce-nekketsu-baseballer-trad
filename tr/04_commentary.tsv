@@ -11,40 +11,40 @@
 232	Brushback pitch!{FD}{THING} dodges it!{FD}Ball!	Lancer à la tête !{FD}{THING} esquive !{FD}Balle !
 233	Swing and a miss! Strike!	Dans le vide ! Strike !
 234	Swung late!{FD}Strike!!!	Trop tard !{FD}Strike !!!
-235	Hit by the pitch!!!{FD}Took it full on!	Atteint par le lancer !!!{FD}En plein dedans !
+235	Hit by the pitch!!!{FD}Took it full on!	Balle au corps !!!{FD}En plein dedans !
 236	It's hit!	Frappée !
 237	Whoa!{FD}It's a home run!	Ooh !{FD}Coup de circuit !
-238	Fly ball to right.{FD}{THING} chases it!!!	Chandelle au champ droit.{FD}{THING} court après !!!
-239	Fly ball to center.{FD}{THING} chases it!!!	Chandelle au champ centre.{FD}{THING} court après !!!
-240	Fly ball to left.{FD}{THING} chases it!!!	Chandelle au champ gauche.{FD}{THING} court après !!!
-241	Grounder to first.{FD}{THING} chases it!!!	Roulant au premier but.{FD}{THING} court après !!!
-242	Grounder to second.{FD}{THING} chases it!!!	Roulant au deuxième but.{FD}{THING} court après !!!
-243	Grounder to short.{FD}{THING} chases it!!!	Roulant à l'arrêt-court.{FD}{THING} court après !!!
-244	Grounder to third.{FD}{THING} chases it!!!	Roulant au troisième but.{FD}{THING} court après !!!
+238	Fly ball to right.{FD}{THING} chases it!!!	Chandelle au champ droit.{FD}{THING} y court !!!
+239	Fly ball to center.{FD}{THING} chases it!!!	Chandelle au champ centre.{FD}{THING} y court !!!
+240	Fly ball to left.{FD}{THING} chases it!!!	Chandelle au champ gauche.{FD}{THING} y court !!!
+241	Grounder to first.{FD}{THING} chases it!!!	Roulant au premier but.{FD}{THING} y court !!!
+242	Grounder to second.{FD}{THING} chases it!!!	Roulant au deuxième but.{FD}{THING} y court !!!
+243	Grounder to short.{FD}{THING} chases it!!!	Roulant à l'arrêt-court.{FD}{THING} y court !!!
+244	Grounder to third.{FD}{THING} chases it!!!	Roulant au troisième but.{FD}{THING} y court !!!
 245	Whoa!{FD}Error! He's safe!	Ooh !{FD}Erreur ! Il est sauf !
 246	Nice catch!!!	Joli attrapé !!!
 247	Strikeout! Batter out!{FD}{THING} takes{FD}out damage {NUM}	Retiré sur prises !{FD}{THING} subit{FD}dégâts de retrait {NUM}
 248	Strikeout! Batter out!{FD}{TEAM}:{FD}robot damage {NUM}	Retiré sur prises !{FD}{TEAM} :{FD}dégâts robot {NUM}
 249	Out!!!{FD}Damage to batter {NUM}	Retiré !!!{FD}Dégâts au frappeur {NUM}
 250	Out!!!{FD}{TEAM}: robot damage {NUM}	Retiré !!!{FD}{TEAM} : dégâts robot {NUM}
-251	Three outs!!! Change!{FD}{TEAM}: three-out{FD}damage {NUM}	Trois retraits ! On change !{FD}{TEAM} : dégâts{FD}des trois retraits {NUM}
+251	Three outs!!! Change!{FD}{TEAM}: three-out{FD}damage {NUM}	3 retraits ! On change !{FD}{TEAM} : dégâts{FD}de 3 retraits {NUM}
 252	{THING} takes{FD}strike damage {NUM}	{THING} subit{FD}dégâts de strike {NUM}
-253	Strike three, out!!!{FD}{THING} takes{FD}out damage {NUM}	Troisième strike, retiré !!!{FD}{THING} subit{FD}dégâts de retrait {NUM}
-254	Strike three, out!!!{FD}{TEAM}: robot{FD}damage {NUM}	Troisième strike, retiré !!!{FD}{TEAM} : dégâts{FD}robot {NUM}
+253	Strike three, out!!!{FD}{THING} takes{FD}out damage {NUM}	3e strike, retiré !!!{FD}{THING} subit{FD}dégâts de retrait {NUM}
+254	Strike three, out!!!{FD}{TEAM}: robot{FD}damage {NUM}	3e strike, retiré !!!{FD}{TEAM} : dégâts{FD}robot {NUM}
 255	{TEAM}:{FD}robot damage {NUM}	{TEAM} :{FD}dégâts robot {NUM}
 256	{FOE_TEAM}:{FD}robot damage {NUM}	{FOE_TEAM} :{FD}dégâts robot {NUM}
 257	{THING} takes{FD}ball damage {NUM}	{THING} subit{FD}dégâts de balle {NUM}
-258	Ball four!!!{FD}{THING} takes{FD}walk damage {NUM}	Quatre balles !!!{FD}{THING} subit{FD}dégâts de but sur balles {NUM}
+258	Ball four!!!{FD}{THING} takes{FD}walk damage {NUM}	Quatre balles !!!{FD}{THING} subit{FD}dégâts de 4 balles {NUM}
 259	Runner to first.	Le coureur va au premier.
 260	Runner rounds first, to second.	Le coureur file au deuxième.
 261	Runner on second to third.	Le coureur du 2e va au 3e.
-262	Runner on second rounds third,{FD}heads home!	Le coureur du 2e passe le 3e,{FD}il rentre au marbre !
+262	Runner on second rounds third,{FD}heads home!	Le coureur du 2e passe le 3e{FD}et marque !
 263	Runner on first to second.	Le coureur du 1er va au 2e.
 264	Runner on third heads home!	Le coureur du 3e rentre !
 265	The enemy is all burned out.	L'ennemi s'est consumé.
 266	{THING} is all burned out!	{THING} s'est consumé !
-267	The Holy Players beat{FD}the enemy team!!!	Les Joueurs Sacrés ont battu{FD}l'équipe ennemie !!!
-268	Prize money {NUM2}{FD}Fighting spirit up {C7}	Prime {NUM2}{FD}Esprit combatif en hausse {C7}
+267	The Holy Players beat{FD}the enemy team!!!	Les Joueurs Sacrés{FD}ont vaincu l'ennemi !!!
+268	Prize money {NUM2}{FD}Fighting spirit up {C7}	Prime {NUM2}{FD}Combativité en hausse {C7}
 269	The Holy Players{FD}leveled up!	Les Joueurs Sacrés{FD}montent de niveau !
 270	The Holy Players...{FD}	Les Joueurs Sacrés...{FD}
 271	Holy Players burned out!	Joueurs Sacrés consumés !
