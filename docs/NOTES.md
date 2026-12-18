@@ -111,14 +111,41 @@ kiosk), 7682–7685 (gun and holy-sword lines). None is in a file table or loade
 
 - The voice is ADPCM streamed from the data track with `AD_CPLAY` (`$E03F`), rate code
   `0E` (16 kHz), one clip per scene; pictures are drawn meanwhile, with no on-screen text.
-- The player at bank `0x6E` +`0x022A` reads 10-byte records through `$D0`: `02`,
-  flag, base sector (3 bytes, big-endian), length in sectors (2, big-endian), rate,
-  sector offset (2, big-endian). Sector 35 holds 50 such records, one every 29 bytes
-  from `+0x0F0` to `+0x67D`, each inside a 29-byte scene entry: clips from sector
-  `0x410F` on, about 86 minutes in all; the opening's first is the one at `+0x5B2`.
-  The boot jingle is a separate clip at sector 1698.
+- Scene commands are run by bank `0x6E` at `$8000` (jump table `$8110`, type in the first
+  byte, record pointer `$D0`): `00` CD_READ into RAM banks from `$BC` (mode 6), `01`
+  CD_READ straight to VRAM (mode `$FF`: sector, VRAM address, sector count, sector
+  offset), `02` voice (`$81CF`: AD_RESET, then flag 0 = AD_TRANS, 1 = AD_CPLAY at
+  `$8267` with the sector in `$FC`–`$FE`, length `$F8`/`$F9`, rate `$FF`; it then waits
+  on AD_STAT). A voice record is `02`, flag, base sector (3 bytes, big-endian), length in
+  sectors (2, big-endian), rate, sector offset (2, big-endian). Sector 35 holds 50 of
+  them, one every 29 bytes from `+0x0F0` to `+0x67D`, each followed by that scene's
+  `01` and `00` loads: clips from sector `0x410F` on, about 86 minutes in all; the opening
+  is clips 42–47 (`+0x5B2` on). The boot jingle is a separate clip at sector 1698. A clip
+  still streaming is cut by the next scene's AD_RESET (clip 42 plays 158.7 s of 177).
 - `tools/adpcm.py ISO SECTOR COUNT RATE OUT.wav` decodes a clip (MSM5205, high nibble
   first), e.g. for transcription.
+- AD_STAT (`$F6DB`) reports a voice playing when `$180D` bit 5 or `$180C` bit 3 is set;
+  map scripts wait on it (`$891A`). MAME does not resume the stream from a save state,
+  so voice timing is only seen in runs from boot.
+- Screen: the BAT is 64×32; BXR and BYR stay 0, CR is `$C8` (no raster interrupt), so
+  32 columns × 30 rows show. Pictures fill rows 7–22 (y 56–183); rows 0–6 and 23–29 are
+  black, all entries one blank tile (`0x300` in the opening), and the right half (columns
+  32–63) repeats the picture rows and is never shown. Some scenes fill the whole screen.
+- VRAM is full during scenes: each scene loads up to `0x14` sectors from `$3000`, and
+  tiles `0x80`–`0x37F` hold other graphics; no 16-tile group is free through the whole
+  opening. BG palettes 4–15 are unused (BAT entries use 0–1).
+- Main loop (bank `0x69` at `$4000`): `$41C2` runs the frame, sets `$08` = 1 and spins
+  until the vsync hook (`$2208` → `$4107` → `$42A5`) has run the module's vsync code
+  (`$200E`, MPR3–6 and `$F7` saved) and cleared `$08`. VRAM work there does not race the
+  main thread. The BIOS vsync writes CR/BXR/BYR from `$F3`/`$220C`/`$2210` and restores
+  the register select from `$F7` before RTI.
+- MAME Lua: VDC register writes made with ST0/ST1/ST2 go through the CPU `io` space
+  (4 addresses), `STA $0000`–`$0003` through program `0x1FE000`; an error inside a tap
+  callback is dropped silently.
+- Free RAM still `FF` in every saved state, cutscenes included (field, menus, opening):
+  bank `0x68` +`0x11CC`, `0x69` +`0x1CF3`, `0x6A` +`0x1D6D`, `0x71` +`0x1000`. In the
+  translated build `0x6B` +`0x1A89` is in use. CD RAM banks `0x86`–`0x87` are all zero.
+- Disc: the last 150 sectors of the data track (37678–37827) are zero and read by nothing.
 
 ## Glyph rendering (hook point)
 
@@ -162,7 +189,7 @@ in game on map 2050's manga message (`mame/navrun.sh` with `POKE=`).
 
 Free SSC RAM (`FF` padding of the main program, unchanged in gameplay): bank `0x68`
 +`0x11CC` (3636 B), `0x69` +`0x1CF3` (781 B), `0x6A` +`0x1D6D` (659 B), `0x6B` +`0x1A89`
-(1399 B), `0x6C` +`0x1DF0` (528 B, hook), `0x70` +`0xAAF` (5457 B, data), `0x71`
+(1399 B, filled by the rebuilt name bank, `tools/nameinsert.py`), `0x6C` +`0x1DF0` (528 B, hook), `0x70` +`0xAAF` (5457 B, data), `0x71`
 +`0x1000` (4096 B). Not yet checked during battles.
 
 ## Gameplay save state
