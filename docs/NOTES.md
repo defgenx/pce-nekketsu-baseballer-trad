@@ -87,13 +87,28 @@ Codes with high byte `$F0` already branch to a custom-glyph path at `$8BD2`.
 If `$BE` ≠ 0 the wrapper fetches a 12×12 glyph (12 rows of 2 bytes into buffer + 4;
 `$C3` bit 0 shifts rows right by 4 for a 12-px advance); menus and map text use it.
 
-Font plan: reserve a code range that the printers pass through untouched (low byte not
-`00`, `FD`, `FE`, `1x`), map each code to a pair of Latin characters, and render the pair
-from Spleen 6×12 (12×12 cells) or 8×16 (16×16 cells) into the buffer
-(`tools/latinfont.py`, `third_party/spleen`). Every SJIS format inherits it.
-SSC RAM still `FF` at frame 12000 (hook/font candidates, gameplay use unconfirmed):
-bank `0x68` +`0x11CC` (3636 B), `0x6C` +`0x1DF0` (528 B), `0x70` +`0xAAF` (5457 B),
-`0x71` +`0x1000` (4096 B), `0x6B` +`0x1A89` (1399 B).
+## Pair font
+
+Two Latin characters per 12×12 cell (`tools/pairfont.py`, `tools/pairhook.py`), proven
+in game on map 2050's manga message (`mame/navrun.sh` with `POKE=`).
+
+- Codes: LE word, lo `0x40`–`0xFC`, hi `0xE0`–`0xEF` then `0xF1`–`0xF9` (4725 codes).
+  Every printer passes these through; `F0xx` keeps the game's own custom glyph.
+- Text is cut into 2-character chunks per line; each distinct chunk is one code, so a
+  line of 14 cells holds 28 characters.
+- Hook: `$8B61` (`LDA $C5 / CMP #$F0`) becomes `JMP $9DF0`; the routine at bank `0x6C`
+  +`0x1DF0` sends codes below `E0` to the BIOS path (`$8B6A`), `F0` to `$8BD2`, and
+  builds pair cells itself, then joins the odd-cell shift at `$8B93`. It maps the data
+  bank into MPR5 (interrupts off) and restores it.
+- Data: bank `0x70` +`0xAB0`: 12 row planes × 128 bytes (row `r` of glyph `g` at
+  `r*128 + g`, 6 px in bits 7–2), then the pair table (2 glyph ids per code).
+  One language per patch.
+- The 16×16 path (`$BE` = 0) is not hooked yet; no text has been seen using it.
+
+Free SSC RAM (`FF` padding of the main program, unchanged in gameplay): bank `0x68`
++`0x11CC` (3636 B), `0x69` +`0x1CF3` (781 B), `0x6A` +`0x1D6D` (659 B), `0x6B` +`0x1A89`
+(1399 B), `0x6C` +`0x1DF0` (528 B, hook), `0x70` +`0xAAF` (5457 B, data), `0x71`
++`0x1000` (4096 B). Not yet checked during battles.
 
 ## Gameplay save state
 
@@ -110,7 +125,7 @@ is reached only after the intro (~10 min at -nothrottle).
 
 - Engine for format 3 not yet located.
 - Quiz data from `$C71A` not decoded.
-- Free SSC RAM during gameplay not confirmed; hook and pair-glyph renderer not written.
+- Free SSC RAM not checked during battles; 16×16 glyph path not hooked.
 - Small font (format 5) needs lowercase/accented tiles in place of kana codes.
 - Room for the 7 tight map banks (dictionary codes or shorter wording).
 

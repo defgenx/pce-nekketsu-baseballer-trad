@@ -1,6 +1,6 @@
 -- Load STATE, then follow PATH: ";"-separated steps. "x,y" walks toward (x,y) (stops when
 -- reached or stuck 30 frames); "Dn"/"Un"/"Ln"/"Rn" hold a direction n frames; "In"/"Tn"
--- press button I/II n frames; "Wn" waits. Logs position and map changes to nav.log.
+-- press button I/II n frames; "Wn" waits. Logs position to nav.log. POKE: see below.
 local m = manager.machine
 local cpu = m.devices[":maincpu"]
 local sp = cpu.spaces["program"]
@@ -17,7 +17,7 @@ if cpu.debug then
   cpu.debug:bpset(0xe060, "1", 'logerror "F %02x%02x ret=%04x m4=%02x m5=%02x m6=%02x\\n",b@20f9,b@20f8,w@(2101+s)+1,mpr4,mpr5,mpr6 ; go')
   cpu.debug:bpset(0x94ee, "mpr4==6d", 'logerror "P ba=%02x m5=%02x m6=%02x ret=%04x\\n",b@20ba,mpr5,mpr6,w@(2101+s)+1 ; go')
   cpu.debug:bpset(0x94f1, "mpr4==6d", 'logerror "Q ptr=%04x\\n",w@20d0 ; go')
-  cpu.debug:bpset(0x8b45, "mpr4==6c", 'logerror "G %02x%02x src=%04x r1=%04x r2=%04x\\n",b@20c5,b@20c4,w@20d0,w@(2101+s)+1,w@(2103+s)+1 ; go')
+  cpu.debug:bpset(0x8b45, "mpr4==6c", 'logerror "G %02x%02x be=%02x buf=%04x c3=%02x m2=%02x m3=%02x m5=%02x m6=%02x r1=%04x\\n",b@20c5,b@20c4,b@20be,w@20c6,b@20c3,mpr2,mpr3,mpr5,mpr6,w@(2101+s)+1 ; go')
 end
 local log = io.open("nav.log", "w")
 local function pos() return sp:read_u8(0x1f0042) + 256 * sp:read_u8(0x1f0043), sp:read_u8(0x1f0044) + 256 * sp:read_u8(0x1f0045) end
@@ -26,6 +26,16 @@ local function release() for _, fld in pairs(f) do fld:set_value(0) end end
 emu.register_frame_done(function()
   n = n + 1
   if n == 2 then m:load(os.getenv("STATE") or "hub") return end
+  if n == 3 and os.getenv("POKE") then
+    -- POKE file: lines "<physical address hex> <bytes hex>", written after the state loads.
+    for line in io.lines(os.getenv("POKE")) do
+      local a, hex = line:match("^(%x+) (%x+)$")
+      if a then
+        a = tonumber(a, 16)
+        for k = 1, #hex, 2 do sp:write_u8(a + (k - 1) // 2, tonumber(hex:sub(k, k + 1), 16)) end
+      end
+    end
+  end
   if n < 4 then return end
   release()
   local x, y = pos()
