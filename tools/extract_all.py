@@ -86,23 +86,30 @@ def fmt3_lab(d):
     return out
 
 
-def fmt4_quiz(d):
-    """Quiz: 50 fixed 98-byte records, 3 lines of 14 LE words each."""
-    base = 574 * SECTOR
+def quiz_records(d, table, fmt):
+    """50 fixed 98-byte records: 3 lines of `01 nn` + 14 LE words + 0000."""
+    base = 574 * SECTOR  # file loaded at $A000
     out = []
     for q in range(50):
-        ptr = d[base + 10 + 2 * q] | d[base + 11 + 2 * q] << 8
+        ptr = d[table + 2 * q] | d[table + 2 * q + 1] << 8
         a = base + ptr - 0xA000
         lines = []
         p = a
         for _ in range(3):
-            p += 2  # 01 nn line header
+            p += 2
             end, text = le_string(d, p)
             lines.append(text)
             p = end
-        out.append({'fmt': 'quiz', 'abs': a, 'cap': 98, 'index': q,
+        out.append({'fmt': fmt, 'abs': a, 'cap': 98, 'index': q,
                     'jp': '\n'.join(lines)})
     return out
+
+
+def fmt4_quiz(d):
+    """Quiz questions (pointer table at $A00A) and answer choices ($B392)."""
+    base = 574 * SECTOR
+    return (quiz_records(d, base + 0x0A, 'quiz') +
+            quiz_records(d, base + 0xB392 - 0xA000, 'quiz_a'))
 
 
 def main():
