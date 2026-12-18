@@ -1,0 +1,11 @@
+# Game data stays local: never commit disc images, dumps, states or extracted text.
+work/
+mame/
+mesen-dl/
+mesen/
+.venv/
+*.iso
+*.bin
+*.chd
+*.sta
+*.png
