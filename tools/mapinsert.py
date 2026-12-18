@@ -1,7 +1,9 @@
 """Encode translated map messages and rebuild a script bank's message area.
 
-A bank's messages are rewritten from its first table message to $BFFF (the tail is
-leftover data, see docs/NOTES.md format 6); table pointers are updated in place.
+A bank's messages are rewritten from its first table message to $BFFF, or to the end of
+the last original message when one runs past it (the tail is leftover data, see
+docs/NOTES.md format 6); table pointers are updated in place. Pass the bank with the
+8 KB that follows it.
 """
 import mapscript as M
 import mapwrap
@@ -40,16 +42,17 @@ def size(text):
 
 
 def room(bank_bytes):
-    """(first message address, bytes available) for a script bank."""
+    """(first message address, bytes available) for a script bank and the bank after it."""
     t, ptrs = M.table(bank_bytes[:M.BANK])
-    first = min(p for p in ptrs if p is not None)
-    return first, END - first
+    live = [p for p in ptrs if p is not None]
+    end = max([END] + [M.decode(bank_bytes, p)[1] for p in live])
+    return min(live), end - min(live)
 
 
 def build(bank_bytes, texts, font):
-    """New 8 KB bank: texts maps old message address -> translated text."""
-    b = bytearray(bank_bytes[:M.BANK])
-    t, ptrs = M.table(b)
+    """Rebuilt copy of bank_bytes: texts maps old message address -> translated text."""
+    b = bytearray(bank_bytes)
+    t, ptrs = M.table(b[:M.BANK])
     first, avail = room(b)
     blob, new_addr = bytearray(), {}
     for old in sorted(set(p for p in ptrs if p is not None)):

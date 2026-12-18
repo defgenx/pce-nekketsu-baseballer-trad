@@ -72,7 +72,8 @@ Commands carry no inline argument; their values come from RAM: `81` player name
    game prints goes through the table (traced). Pointers are often listed twice.
    Bytes after the last table message up to `$BFFF` are leftovers of an older build
    (a second header-less "table" and half-overwritten copies): unused, never written
-   at runtime, so they are room for longer text. 7 banks have less than 1.6× their
+   at runtime, so they are room for longer text. A message may run past `$BFFF` into the
+   next bank (bank 3270, message at `$BE1A` ends at `$C3A6`); the room then ends with it. 7 banks have less than 1.6× their
    text size there (2862, 3270, 3542, 4494, 5310, 7690, 9322).
 The voiced cutscenes (e.g. sectors 1311–1697, 2959–3681) are audio/animation, no text.
 
@@ -118,6 +119,10 @@ the state's ~518 s, and a smaller limit ends the run at once.
 `mame/navrun.sh DIR PATH` runs `mame/nav.lua` from that state: walks to coordinates or
 holds buttons, snapshots, and logs printer/glyph calls. Hero position: `$2042` (X) and
 `$2044` (Y), 16-bit. Button I in the room opens the field menu (アイテム/ステータス/せってい).
+The Prez stands left of the doorway (`door.sta`, hero at 168,240) and blocks the exit
+until spoken to: face left, press I, then I once per page. The page wait (`$9543`)
+polls bit 0 of `$2D` (button I, newly pressed), so a press only counts while it spins
+there. `talked.sta` is after her lines; `manga.sta` holds the manga with the item menu open.
 Without a state, replay the boot inputs (`mame/explore.lua`); the frame 28000–36000 room
 is reached only after the intro (~10 min at -nothrottle).
 
@@ -127,7 +132,6 @@ is reached only after the intro (~10 min at -nothrottle).
 - Quiz data from `$C71A` not decoded.
 - Free SSC RAM not checked during battles; 16×16 glyph path not hooked.
 - Small font (format 5) needs lowercase/accented tiles in place of kana codes.
-- Room for the 7 tight map banks (dictionary codes or shorter wording).
 
 ## Translation workflow
 

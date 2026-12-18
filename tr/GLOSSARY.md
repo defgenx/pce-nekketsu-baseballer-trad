@@ -89,6 +89,20 @@ games, turn any spot into a ballpark and pay prize money for wins.
 | 女神ジーナ | the goddess Gina | la déesse Gina | |
 | セーブ娘 | the Save Girl | la fille des sauvegardes | |
 | アキコ | Akiko | Akiko | |
+| ジェニー海堂 | Jenny Kaido | Jenny Kaido | |
+| 海堂礼二 | Reiji Kaido | Reiji Kaido | Sadie's real name, `{10:40}` |
+| 霧幻のシェーラ | Shela of the Mist | Shela des Brumes | Army assassin, `{13:36}` |
+| オールドリーフ(大神官) | High Priest Oldleaf | le grand prêtre Oldleaf | rough Tokyo talk (EN gruff old-timer, FR Paris slang), `{14:4E}` |
+| ブルーファーム | Blue Farm, the Grand Cheer Captain | Blue Farm, le Grand Capo | Owen leader (大団長) |
+| レッドロード | Red Road, Guard Captain | Red Road, capitaine de la Garde | Owen (親衛隊長), `{10:3E}` |
+| ゴメェスデパンチョォス | Gomez de Panchos | Gomez de Panchos | fake Spanish accent ("muy" / « mouy ») |
+| ブロッケン / アーロン / ギガントアーロン | Brocken / Aaron / Gigant Aaron | same | |
+| ベースボーグアルティメット | Baseborg Ultimate | Baseborg Ultimate | |
+| スラッガートロル | the Slugger Troll | le Troll Cogneur | `{10:2C}` |
+| エンドウ | Endo | Endo | staff cameo, same lines in several banks |
+| ジョン・シルバー | John Silver | John Silver | |
+| おばば様 | Granny | Grand-Mère | Apache healer |
+| 長老 / 大長老 | the Elder / the Grand Elder | l'Ancien / le Grand Ancien | Garman |
 
 ## Terms
 
@@ -105,7 +119,6 @@ games, turn any spot into a ballpark and pay prize money for wins.
 | 聖球 | Holy Ball | Balle Sacrée |
 | 魔球 / 魔球使い | magic pitch / magic pitcher | lancer magique / lanceur magique |
 | 惑星野球 | planet baseball | le baseball planétaire |
-| ベースボーラー | Baseballer | Baseballeur |
 | ダークベースボーラー | Dark Baseballer | Baseballeur Noir |
 | オーエン族 | the Owen Tribe | la tribu Owen |
 | アパッチ族 | the Apache Tribe | la tribu Apache |
@@ -121,6 +134,24 @@ games, turn any spot into a ballpark and pay prize money for wins.
 | 賞金 | prize money | prime |
 | モンスター | monster | monstre |
 | セーブ | save | sauvegarde |
+| ベースボーラー (god) | the Baseballer | le Baseballeur | one of two gods, with the Dark Baseballer |
+| 霊球界 | the Spirit Ball Realm | le Royaume des Esprits du Baseball |
+| 聖打 | Holy Swing | frappe sacrée |
+| ブレスフォース | Bless Force | Bless Force |
+| 先駆者 | the Pioneers | les Pionniers |
+| トライデント | the Trident (the three legendary bats) | le Trident |
+| ジャストミート | the Just Meet (an event; never defined) | le Just Meet |
+| 魔球導師 | magic-pitch master | maître des lancers magiques |
+| 親衛隊 | the Guard | la Garde |
+| 警察野球 | Police Baseball | le Baseball de la Police |
+| 暗黒野球獣人軍団 | the Dark Baseball Beastman Corps | le Corps des Hommes-Bêtes du Baseball Noir |
+| セイントキャッチャー / セイントランナー / セイントマネージャー | Saint Catcher / Saint Runner / Saint Manager | Saint Receveur / Saint Runner / Sainte Manager |
+| ボール (money) | Balls | balles |
+| チョンワ | Chonwa (Owen greeting) | Chonwa |
+| ＯＢ (Owen) | the OBs ("Old Boys") | les OB |
+| 熱血 | hot blood / fire (by context) | sang chaud / flamme |
+| ガーマンの試練 | the Garman Trial | l'épreuve des Garman |
+| 清らかな乙女 | pure maiden | jeune fille pure |
 
 ## Places
 
@@ -136,9 +167,27 @@ games, turn any spot into a ballpark and pay prize money for wins.
 | リバーポイント | River Point |
 | オーエンポート | Owenport |
 | ノルマンディ | Normandy / Normandie |
-| ブルーファーム / レッドロード | Blue Farm / Red Road |
 | チェッカーサークル | Checker Circle |
 | マジスンスクエアガーデン | Madisun Square Garden |
+| 天空のファクトリー | the Sky Factory / l'Usine Céleste |
+| ベースボーラー神殿 | the Baseballer's Temple / le temple du Baseballeur |
+| 光の池 | the Pool of Light / l'Étang de Lumière |
+| 大門 | the Great Gate / la Grande Porte (Owenport) |
+| ラーフジーデ | Rafziede |
+| ドーム | Dome |
+| マジスン | Madisun |
+| ザワークラウト(球場) | Sauerkraut (Stadium) / le stade Sauerkraut |
+| サイドビーチ | Side Beach |
+| イタコ(の)村 | Itako Village / le village d'Itako |
+| パシフィックの遺跡 | the Pacific Ruins / les ruines de Pacific |
+| マンガの林 | the Manga Grove / le Bosquet aux mangas |
+| 壁の穴 | the Hole in the Wall / le Trou-du-Mur |
+| 海神の神殿 | the Temple of the Sea God / le temple du dieu de la Mer |
+| 聖選手の門 | the Holy Players' Gate / la Porte des Joueurs Sacrés |
+| 地堂重工 | Jido Heavy Industries / Industries lourdes Jido |
+| 大山脈 | the Great Range / la Grande Chaîne |
+| アイスプレーン / 氷原 | Ice Plain / the ice fields, la plaine glacée |
+| グランドベース (FR) | le Grand Base (masculine) |
 
 ## Items named in dialogue
 
@@ -166,3 +215,16 @@ games, turn any spot into a ballpark and pay prize money for wins.
 | 許可証 | permit | laissez-passer |
 | ベン山田の手紙 | Ben Yamada's letter | la lettre de Ben Yamada |
 | オルゴール | music box | boîte à musique |
+| ホーリーマグナム / エクスカリバー | Holy Magnum / Excalibur | Holy Magnum / Excalibur |
+| 雨の群雲のバット | the Rain Cloud Bat | la Batte des Nuées de Pluie |
+| 深緑のバット | the Deep Green Bat | la Batte Vert Profond |
+| しこんのバット | the Violet Bat | la Batte Violette |
+| 千年杉のバット | the Thousand-Year Cedar Bat | la Batte en cèdre millénaire |
+| 岩石のバット | the Boulder Bat | la Batte de Roc |
+| 炎のバット | the Flame Bat | la Batte de Feu |
+| 究極のバット | the ultimate bat | la batte ultime |
+| 先駆者の羽 | Pioneer's Feather | la Plume du Pionnier |
+| 秘伝の書 / 聖球の書 | secret manual / Holy Ball Book | traité secret / Livre des Balles Sacrées |
+| 通行許可証 | travel permit | laissez-passer |
+| ペガサス・ドラゴン・サラマンダー・フェニックス・ケンタウロス・グリフォン・ユニコーン・ロック鳥・人魚 (紋章) | Pegasus, Dragon, Salamander, Phoenix, Centaur, Griffin, Unicorn, Roc, Mermaid crest | Pégase, Dragon, Salamandre, Phénix, Centaure, Griffon, Licorne, Roc, Sirène |
+| 砕岩機 | rock drill (same as 削岩機) | foreuse |

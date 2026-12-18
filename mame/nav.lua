@@ -40,6 +40,9 @@ emu.register_frame_done(function()
   release()
   local x, y = pos()
   if n % every == 0 then scr:snapshot(string.format("n%05d.png", n)) end
+  if os.getenv("ZPLOG") then
+    log:write(string.format("z %d trg=%02x pc=%04x\n", n, sp:read_u8(0x1f002d), cpu.state["PC"].value))
+  end
   if n % 10 == 0 then log:write(string.format("%d %d %d step %d\n", n, x, y, si)); log:flush() end
   local st = steps[si]
   if not st then

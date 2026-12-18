@@ -51,7 +51,7 @@ def main():
     if banks:
         iso = open(os.path.join(os.path.dirname(sys.argv[1]), 'track2.iso'), 'rb').read()
     for sec in sorted(banks):
-        first, avail = mapinsert.room(iso[sec * 2048:sec * 2048 + 0x2000])
+        first, avail = mapinsert.room(iso[sec * 2048:sec * 2048 + 0x4000])
         msgs = [s for s in strings if s['fmt'] == 'map' and s['sector'] == sec]
         for k, lang in enumerate(('en', 'fr')):
             need = sum(mapinsert.size(tr[s['id']][k]) if s['id'] in tr else s['cap']
