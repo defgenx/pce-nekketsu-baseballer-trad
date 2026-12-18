@@ -38,6 +38,16 @@ def controls(text):
     return out
 
 
+NBSP = '\u00a0'
+
+
+def _words(text):
+    """Split on spaces; French spacing before ?!:;» and after « never breaks."""
+    text = re.sub(r' ([?!:;»])', NBSP + r'\1', text)
+    text = re.sub(r'« ', '«' + NBSP, text)
+    return [w for w in text.split(' ') if w]
+
+
 def _flow(words):
     """Greedy line fill; a word longer than a line is cut."""
     lines, cur = [], ''
@@ -69,7 +79,7 @@ def wrap(text):
         nonlocal line_no
         if not pending:
             return
-        lines = _flow(' '.join(pending).split())
+        lines = [l.replace(NBSP, ' ') for l in _flow(_words(' '.join(pending)))]
         pending.clear()
         for k, l in enumerate(lines):
             if k:

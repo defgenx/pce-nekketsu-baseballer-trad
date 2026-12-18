@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Check one translation TSV before merging: layout, character set and map bank room.
+
+Usage: check_tsv.py work/strings.json tr/X.tsv
+Map banks are sized with every message of the bank: untranslated ones count at their
+JP size. A bank over budget needs shorter wording.
+"""
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mapinsert  # noqa: E402
+import mapwrap  # noqa: E402
+import pairfont  # noqa: E402
+
+
+def main():
+    strings = json.load(open(sys.argv[1]))
+    by_id = {s['id']: s for s in strings}
+    tr, bad = {}, 0
+    for n, line in enumerate(open(sys.argv[2], encoding='utf-8'), 1):
+        line = line.rstrip('\n')
+        if not line or line.startswith('#'):
+            continue
+        parts = line.split('\t')
+        if len(parts) != 3:
+            print(f'line {n}: {len(parts)} fields, need 3')
+            bad += 1
+            continue
+        sid, en, fr = int(parts[0]), parts[1], parts[2]
+        if sid in tr:
+            print(f'line {n}: id {sid} twice')
+            bad += 1
+        tr[sid] = (en, fr)
+    banks = set()
+    for sid, (en, fr) in tr.items():
+        s = by_id[sid]
+        for lang, text in (('en', en), ('fr', fr)):
+            if s['fmt'] == 'map':
+                banks.add(s['sector'])
+                for p in mapwrap.problems(s['jp'], text):
+                    print(f'{sid} {lang}: {p}')
+                    bad += 1
+            plain = re.sub(r'\{[^}]*\}', '', text).replace('\\n', '')
+            odd = sorted(set(c for c in plain if c not in pairfont.CHARSET))
+            if odd:
+                print(f'{sid} {lang}: characters outside the font: {odd}')
+                bad += 1
+    if banks:
+        iso = open(os.path.join(os.path.dirname(sys.argv[1]), 'track2.iso'), 'rb').read()
+    for sec in sorted(banks):
+        first, avail = mapinsert.room(iso[sec * 2048:sec * 2048 + 0x2000])
+        msgs = [s for s in strings if s['fmt'] == 'map' and s['sector'] == sec]
+        for k, lang in enumerate(('en', 'fr')):
+            need = sum(mapinsert.size(tr[s['id']][k]) if s['id'] in tr else s['cap']
+                       for s in msgs)
+            flag = 'OVER' if need > avail else 'ok'
+            if need > avail:
+                bad += 1
+            print(f'bank {sec} {lang}: {need}/{avail} bytes {flag}')
+    print('problems:', bad)
+
+
+if __name__ == '__main__':
+    main()
