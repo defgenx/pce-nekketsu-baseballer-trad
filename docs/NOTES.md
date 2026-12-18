@@ -30,7 +30,7 @@ Owning doc for the translation project. Tools live in `tools/`, MAME scripts in 
 bank `0x69` (disc sector 38). Observed entries: `X=EC → $56D4` (menu text, ~46k calls),
 `X=12 → $432F`, `X=26` (byte-stream glyph draw), `X=8E` (16-bit glyph draw).
 
-## Text formats (three, each needs its own extractor)
+## Text formats (each needs its own extractor)
 
 1. **16-bit little-endian Shift-JIS words, `0000`-terminated** — menus in the main
    block, e.g. bank `0x70` (logical `$6000`) offset `0x611`: 何番からはじめますか？.
@@ -50,7 +50,30 @@ bank `0x69` (disc sector 38). Observed entries: `X=EC → $56D4` (menu text, ~46
    not yet decoded.
 
 Format 2 detail: the byte-stream messages index a dictionary at `$889C` (pointer table,
-entries are LE SJIS words).
+entries are LE SJIS words). The 50 commentary messages have a pointer table at `$8675`.
+Commands carry no inline argument; their values come from RAM: `81` player name
+(`$3B2C`), `82` team word `0x61 + ($8D & 1)`, `83` skill/enemy name from `($3F8D)`,
+`84` number `$3F90`, `85` the other team, `86` number `$3FB0`, `87`/`88` unknown.
+
+5. **Small 8×8 font, one byte per character, `00`-terminated** — field menu, item and
+   skill names, roster. Tiles: disc sector 74, 32 bytes per code, shown as VRAM tile
+   `0x200 + code`. Codes `10`–`19` digits, `21`–`3A` A–Z, `40` space, `41`–`46` 。「」、・×,
+   `47`–`50` small kana and ー, `51`–`7D` あ…わん, `7E`–`96` voiced kana (`96` ゔ).
+   `F0`/`F1` switch hiragana/katakana (the tiles are katakana-shaped), `F2` advance.
+   Tables in sectors 46–47 and labels inline in the overlay at sectors 571–573
+   (`tools/smallfont.py`, `OVERLAY_LABELS` in `tools/extract_all.py`).
+6. **Map scripts** — every map file (sector 2050, then every 68 sectors to 12110, plus
+   35144–35180) starts with an 8 KB script bank mapped at `$A000` (bank number in `$2739`,
+   the next 8 KB at `$C000`). Header: 12 LE words; word 10 → 16 NPC record pointers,
+   word 11 → `FFFF` then the message-pointer table. Printer `$94EE` (bank `0x6D` at
+   `$8000`) prints message `$BA` of that table: `00` end, `FD` newline, `FE` page, else an
+   LE word, low byte `1x` = control with the high byte as argument (`10:nn` speaker
+   portrait, `13:1F`), otherwise SJIS. Window 14 cells × 3 lines. Every message the
+   game prints goes through the table (traced). Pointers are often listed twice.
+   Bytes after the last table message up to `$BFFF` are leftovers of an older build
+   (a second header-less "table" and half-overwritten copies): unused, never written
+   at runtime, so they are room for longer text. 7 banks have less than 1.6× their
+   text size there (2862, 3270, 3542, 4494, 5310, 7690, 9322).
 The voiced cutscenes (e.g. sectors 1311–1697, 2959–3681) are audio/animation, no text.
 
 ## Glyph rendering (hook point)
@@ -61,22 +84,35 @@ break on `$8B45` with condition `mpr4==6c`.
 `$C4/$C5` = SJIS code (lo/hi), `$C6/$C7` = 32-byte glyph buffer, `$BE` = size flag.
 Codes with high byte `$F0` already branch to a custom-glyph path at `$8BD2`.
 
+If `$BE` ≠ 0 the wrapper fetches a 12×12 glyph (12 rows of 2 bytes into buffer + 4;
+`$C3` bit 0 shifts rows right by 4 for a 12-px advance); menus and map text use it.
+
 Font plan: reserve a code range that the printers pass through untouched (low byte not
-`00`, `FD`, `FE`, `1x`), map each code to a pair of characters, and render two 8×16
-glyphs (EN/FR set with accents) into the 16×16 buffer. Every text format inherits it.
+`00`, `FD`, `FE`, `1x`), map each code to a pair of Latin characters, and render the pair
+from Spleen 6×12 (12×12 cells) or 8×16 (16×16 cells) into the buffer
+(`tools/latinfont.py`, `third_party/spleen`). Every SJIS format inherits it.
+SSC RAM still `FF` at frame 12000 (hook/font candidates, gameplay use unconfirmed):
+bank `0x68` +`0x11CC` (3636 B), `0x6C` +`0x1DF0` (528 B), `0x70` +`0xAAF` (5457 B),
+`0x71` +`0x1000` (4096 B), `0x6B` +`0x1A89` (1399 B).
 
 ## Gameplay save state
 
-`mame/sta/pce/hub.sta` (frame 31000 of a fresh boot) does not restore headless: neither
-`-state hub` nor `machine:load()` from Lua reaches the game. Replay the input recipe
-instead (`mame/explore.lua`, gameplay from frame 31000, ~10 min at -nothrottle).
-Button I at gameplay start opens the field menu (アイテム/ステータス/せってい).
+`mame/sta/pce/hub.sta` is the hero's room in map 2050 (first gameplay screen). Load it
+from Lua (`machine:load("hub")`) with a large `-seconds_to_run`: emulated time jumps to
+the state's ~518 s, and a smaller limit ends the run at once.
+`mame/navrun.sh DIR PATH` runs `mame/nav.lua` from that state: walks to coordinates or
+holds buttons, snapshots, and logs printer/glyph calls. Hero position: `$2042` (X) and
+`$2044` (Y), 16-bit. Button I in the room opens the field menu (アイテム/ステータス/せってい).
+Without a state, replay the boot inputs (`mame/explore.lua`); the frame 28000–36000 room
+is reached only after the intro (~10 min at -nothrottle).
 
 ## Open
 
-- Engine for format 3 not yet located; no NPC dialogue reached headless yet.
-- Field menu, item names and roster screen: source not yet located.
-- Proportional EN/FR font: replace the glyph-draw functions behind the dispatcher.
+- Engine for format 3 not yet located.
+- Quiz data from `$C71A` not decoded.
+- Free SSC RAM during gameplay not confirmed; hook and pair-glyph renderer not written.
+- Small font (format 5) needs lowercase/accented tiles in place of kana codes.
+- Room for the 7 tight map banks (dictionary codes or shorter wording).
 
 ## Translation workflow
 
@@ -86,3 +122,5 @@ Button I at gameplay start opens the field menu (アイテム/ステータス/�
   `tools/apply_tr.py strings.json tr/X.tsv` merges one file.
 - `tools/check_layout.py strings.json` must report 0 problems: lab lines ≤ 18 Latin chars
   with value slots kept blank at the JP cell positions; quiz records 3 lines ≤ 28 chars.
+- Ids: 0–4 menus, 5–102 dictionary, 103–126 lab, 127–226 quiz, 227–276 commentary,
+  277–566 small font, 567– map messages.

@@ -5,7 +5,10 @@ Usage: extract_all.py track2.iso OUT.json
 Formats are described in docs/NOTES.md ("Text formats").
 """
 import json
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 SECTOR = 2048
 
@@ -112,9 +115,101 @@ def fmt4_quiz(d):
             quiz_records(d, base + 0xB392 - 0xA000, 'quiz_a'))
 
 
+CMD_SLOTS = {0x80: '', 0x81: '{NAME}', 0x82: '{TEAM}', 0x83: '{THING}', 0x84: '{NUM}',
+             0x85: '{FOE_TEAM}', 0x86: '{NUM2}', 0x87: '{C7}', 0x88: '{C8}'}
+
+
+def fmt2_messages(d):
+    """Commentary messages: 50 pointers at $8675 (sector 566 file, $8000).
+
+    Bytes < 0x80 are dictionary indices, 0x8n insert a value (CMD_SLOTS), FD wait,
+    FE end of message. The JP column shows dictionary words between ⟨⟩.
+    """
+    base = 566 * SECTOR
+    tab = base + 0x675
+    words = {s['index']: s['jp'] for s in fmt2_dictionary(d)}
+    out = []
+    for k in range(50):
+        a = base + (d[tab + 2 * k] | d[tab + 2 * k + 1] << 8) - 0x8000
+        parts, i = [], a
+        while d[i] != 0xFE:
+            c = d[i]
+            if c == 0xFD:
+                parts.append('{FD}')
+            elif c & 0x80:
+                parts.append(CMD_SLOTS.get(c, '{%02X}' % c))
+            else:
+                parts.append('⟨%s⟩' % words.get(c, '#%02X' % c))
+            i += 1
+        out.append({'fmt': 'cmsg', 'abs': a, 'cap': i + 1 - a, 'index': k,
+                    'jp': ''.join(parts)})
+    return out
+
+
+OVERLAY_LABELS = [
+    0x11DD54, 0x11DD59, 0x11DD5E, 0x11DD61, 0x11DD66, 0x11DEBA, 0x11DEC8, 0x11DED6,
+    0x11E02D, 0x11E035, 0x11E1A7, 0x11E242, 0x11E247, 0x11E455, 0x11E45A, 0x11E5FB,
+    0x11E600, 0x11E60F, 0x11EAAC, 0x11EAB0, 0x11EABC, 0x11ED0C, 0x11E3B9,
+]
+
+
+def fmt5_small(d):
+    """Small 8x8 font strings, 00-terminated (tools/smallfont.py).
+
+    Tables in sectors 46-47; inline labels in the 571-573 overlay follow an FF that ends
+    a `02 ...` print command.
+    """
+    import re
+    from smallfont import decode, table
+    ok = set(table()) | {0xF0, 0xF1, 0xF2} | set(range(0x01, 0x10)) | set(range(0x96, 0xA0))
+    letters = set(range(0x47, 0x97)) | set(range(0x21, 0x3B))
+    out = []
+
+    def add(a, raw):
+        # Skip lookup tables that happen to decode (every other byte identical).
+        if len(raw) > 8 and len(set(raw[1::2])) == 1:
+            return
+        if (len(raw) >= 2 and all(b in ok for b in raw)
+                and sum(1 for b in raw if b in letters) >= 1):
+            out.append({'fmt': 'small', 'abs': a, 'cap': len(raw), 'jp': decode(raw)})
+
+    for lo, hi in ((46 * SECTOR + 0x0BD, 46 * SECTOR + 0x199),
+                   (46 * SECTOR + 0x408, 47 * SECTOR + 0x489)):
+        i = lo
+        while i < hi:
+            j = d.index(b'\x00', i)
+            add(i, d[i:j])
+            i = j + 1
+    # Overlay labels sit between code bytes; their starts were picked out by hand.
+    for a in OVERLAY_LABELS:
+        j = d.index(b'\x00', a)
+        add(a, d[a:j])
+    return out
+
+
+def fmt6_maps(d):
+    """Map script messages: one entry per distinct table pointer of each script bank."""
+    import mapscript as M
+    out = []
+    for s in M.find_banks(d):
+        b = d[s * SECTOR:s * SECTOR + 2 * M.BANK]  # a message may run into the $C000 bank
+        tb = M.table(b[:M.BANK])
+        if not tb:
+            continue
+        t, ptrs = tb
+        for p in sorted(set(ptrs)):
+            text, end = M.decode(b, p)
+            out.append({'fmt': 'map', 'abs': s * SECTOR + p - M.ORG, 'cap': end - p,
+                        'sector': s, 'addr': p, 'slots': [k for k, q in enumerate(ptrs) if q == p],
+                        'jp': text})
+    return out
+
+
 def main():
     d = open(sys.argv[1], 'rb').read()
-    strings = fmt1_menus(d) + fmt2_dictionary(d) + fmt3_lab(d) + fmt4_quiz(d)
+    # Append new formats at the end: ids are positional and tr/*.tsv refers to them.
+    strings = (fmt1_menus(d) + fmt2_dictionary(d) + fmt3_lab(d) + fmt4_quiz(d) +
+               fmt2_messages(d) + fmt5_small(d) + fmt6_maps(d))
     for n, s in enumerate(strings):
         s['id'] = n
         s['en'] = ''
