@@ -14,6 +14,8 @@ assert len(CHARSET) <= 128 and len(set(CHARSET)) == len(CHARSET)
 HI = list(range(0xE0, 0xF0)) + list(range(0xF1, 0xFA))
 LO = list(range(0x40, 0xFD))
 MAX_CODES = len(HI) * len(LO)
+# Codes never handed out: the map printer ($95B8) draws E3C4 as custom glyph F000.
+RESERVED = {(0xC4, 0xE3)}
 ROWS = 14       # cell rows 2-15 of the 16-row buffer; the BIOS 12x12 path fills 2-13
 PLANE = 128
 
@@ -38,15 +40,19 @@ def chunks(line):
 class PairFont:
     def __init__(self):
         self.codes = {}
+        self.next = 0
 
     def code(self, pair):
         for ch in pair:
             if ch not in CHARSET:
                 raise KeyError('character %r not in CHARSET' % ch)
         if pair not in self.codes:
-            if len(self.codes) >= MAX_CODES:
+            while self.next < MAX_CODES and code_of(self.next) in RESERVED:
+                self.next += 1
+            if self.next >= MAX_CODES:
                 raise OverflowError('out of pair codes')
-            self.codes[pair] = len(self.codes)
+            self.codes[pair] = self.next
+            self.next += 1
         return code_of(self.codes[pair])
 
     def encode_line(self, line):
@@ -67,8 +73,9 @@ class PairFont:
         return bytes(out)
 
     def table(self):
-        """Pair table: per code, the two glyph ids, ordered by code index."""
-        out = bytearray(2 * len(self.codes))
+        """Pair table: per code, the two glyph ids, ordered by code index (a reserved
+        index keeps a blank entry)."""
+        out = bytearray(2 * self.next)
         for pair, n in self.codes.items():
             out[2 * n] = CHARSET.index(pair[0])
             out[2 * n + 1] = CHARSET.index(pair[1])

@@ -1,7 +1,8 @@
 """Glyph-wrapper hook for pair codes (12x12 cells), built as patches on SSC RAM banks.
 
-The wrapper at $8B45 (bank 0x6C at $8000) jumps here for 12x12 glyphs; pair codes are
-composed from pairfont planes held in DATA_BANK, mapped at $A000 (MPR5) for the copy.
+The wrapper at $8B45 (bank 0x6C at $8000) jumps here for 12x12 glyphs and, through a
+second entry, for 16x16 ones ($BE = 0); pair codes are composed from pairfont planes held
+in DATA_BANK, mapped at $A000 (MPR5) for the copy.
 Layout and the free regions used are in docs/NOTES.md ("Pair font").
 """
 import pairfont as PF
@@ -10,6 +11,8 @@ HOOK_BANK, HOOK_OFF, HOOK_ORG = 0x6C, 0x1DF0, 0x9DF0   # 528 free bytes
 DATA_BANK, DATA_OFF = 0x70, 0x0AB0                     # up to 0x2000
 DATA_ORG = 0xA000 + DATA_OFF
 WRAP_12 = 0x8B61        # "LDA $C5 / CMP #$F0": replaced by JMP hook
+WRAP_16 = 0x8B49        # "LDA $C4 / STA $F8": replaced by JMP h16 / NOP
+ORIG_16 = 0x8B4D        # rest of the BIOS 16x16 fetch
 ORIG_SJIS = 0x8B6A      # BIOS 12x12 fetch
 ORIG_F0 = 0x8BD2        # fixed custom glyph
 ORIG_SHIFT = 0x8B93     # odd-cell shift, then RTS
@@ -113,6 +116,10 @@ def build(font):
     a.op(0xC0, 4 + 2 * PF.ROWS)          # CPY #32
     a.branch(0xD0, 'row')
     a.op(0x68, 0x53, 0x20, 0x28)         # PLA / TAM #$20 / PLP
+    a.op(0xA5, 0xBE)                     # LDA $BE
+    a.branch(0xD0, 'c12')                # BNE c12
+    a.op(0x60)                           # RTS: a 16x16 cell is not shifted
+    a.label('c12')
     # $8B93 shifts odd cells right 4 px but only rows 0-11 (bytes 4-27): shift the rest here.
     a.op(0xA5, 0xC3, 0x29, 0x01)         # LDA $C3 / AND #1
     a.branch(0xF0, 'even')               # BEQ even
@@ -128,6 +135,15 @@ def build(font):
     a.branch(0xD0, 'tail')
     a.label('even')
     a.abs16(0x4C, ORIG_SHIFT)            # JMP $8B93
+    a.label('h16')                       # 16x16 entry: same buffer layout, no header gap
+    a.op(0xA5, 0xC5, 0xC9, 0xE0)         # LDA $C5 / CMP #$E0
+    a.branch(0x90, 'o16')                # BCC o16
+    a.op(0xC9, 0xF0)                     # CMP #$F0
+    a.branch(0xF0, 'o16')                # BEQ o16
+    a.abs16(0x4C, 'pair')                # JMP pair
+    a.label('o16')
+    a.op(0xA5, 0xC4, 0x85, 0xF8)         # LDA $C4 / STA $F8
+    a.abs16(0x4C, ORIG_16)               # JMP $8B4D
     a.label('base_lo')
     bases = []
     for x in range(0x1A):
@@ -145,8 +161,12 @@ def build(font):
 
     w = Asm(WRAP_12)
     w.abs16(0x4C, HOOK_ORG)
+    w16 = Asm(WRAP_16)
+    w16.abs16(0x4C, a.labels['h16'])
+    w16.op(0xEA)                         # NOP
     return {
         (HOOK_BANK, HOOK_OFF): code,
         (HOOK_BANK, WRAP_12 - 0x8000): w.link(),
+        (HOOK_BANK, WRAP_16 - 0x8000): w16.link(),
         (DATA_BANK, DATA_OFF): planes + table,
     }

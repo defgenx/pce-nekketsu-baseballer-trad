@@ -140,7 +140,12 @@ in game on map 2050's manga message (`mame/navrun.sh` with `POKE=`).
   2 rows lower than their 12-row source (capitals on cell rows 5–12, x-height 7–12,
   descenders down to row 15), so the hook writes 14 rows. `$8B93` shifts odd cells only for
   rows 2–13, so the hook shifts rows 14–15 itself first.
-- The 16×16 path (`$BE` = 0) is not hooked yet; no text has been seen using it.
+- 16×16 glyphs (`$BE` = 0): `$8B49` jumps to a second hook entry; a pair code gets the
+  same 32-byte cell (rows 0–1 blank) and no odd-cell shift, any other code goes back to
+  the BIOS fetch at `$8B4D`. No text has been seen using this size; without it a pair
+  code would come out as the kanji with that Shift-JIS value.
+- The map printer draws code `E3C4` as custom glyph `F000` (`$95B8`), so the pair
+  allocator never hands that code out (`RESERVED` in `tools/pairfont.py`).
 
 Free SSC RAM (`FF` padding of the main program, unchanged in gameplay): bank `0x68`
 +`0x11CC` (3636 B), `0x69` +`0x1CF3` (781 B), `0x6A` +`0x1D6D` (659 B), `0x6B` +`0x1A89`
@@ -166,7 +171,7 @@ is reached only after the intro (~10 min at -nothrottle).
 
 - Engine for format 3 not yet located.
 - Quiz data from `$C71A` not decoded.
-- Free SSC RAM not checked during battles; 16×16 glyph path not hooked.
+- Free SSC RAM not checked during battles.
 - No battle has been reached in MAME (nor a way out of the first room: the Prez in the
   exit gap only talks from the JP `door.sta` spot). Battles start from map events: the
   event interpreter (`$9973`, jump table `$997C`, type `$BD & 0x1F`) runs type 23 at
