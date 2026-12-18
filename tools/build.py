@@ -24,6 +24,7 @@ import ovltext
 import pairfont
 import pairhook
 import smallfont
+import subs
 
 SECTOR = 2048
 PROGRAM_SECTOR, PROGRAM_BANK = 34, 0x68   # banks 0x68-0x73 load from sectors 34-81
@@ -108,6 +109,12 @@ def build(iso, strings, lang):
     for (bank, off), data in pairhook.build(font).items():
         put(iso, bank_offset(bank, off), data)
     report['pair codes'] = len(font.table()) // 2
+
+    # Cutscene subtitles (checks its targets are still free, so it runs after the rest).
+    patches, sub_report = subs.build(bytes(iso), lang)
+    for at, data in patches.items():
+        put(iso, at, data)
+    report.update(sub_report)
     return report
 
 

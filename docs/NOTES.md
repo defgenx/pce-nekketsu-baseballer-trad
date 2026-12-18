@@ -127,10 +127,14 @@ kiosk), 7682–7685 (gun and holy-sword lines). None is in a file table or loade
 - AD_STAT (`$F6DB`) reports a voice playing when `$180D` bit 5 or `$180C` bit 3 is set;
   map scripts wait on it (`$891A`). MAME does not resume the stream from a save state,
   so voice timing is only seen in runs from boot.
-- Screen: the BAT is 64×32; BXR and BYR stay 0, CR is `$C8` (no raster interrupt), so
-  32 columns × 30 rows show. Pictures fill rows 7–22 (y 56–183); rows 0–6 and 23–29 are
-  black, all entries one blank tile (`0x300` in the opening), and the right half (columns
-  32–63) repeats the picture rows and is never shown. Some scenes fill the whole screen.
+- Screen: the BAT is 64×64 entries (VRAM `$0000`–`$0FFF`), CR is `$C8` (no raster
+  interrupt), VDW 240 lines, so a 32 × 30 window of one quadrant shows. Scenes draw the
+  next picture in another quadrant and move BXR / BYR between `$000` and `$100` (the
+  main thread writes `$220C` / `$2210` early in a frame, the BIOS applies them at the
+  next vsync). Pictures fill rows 7–22 of the quadrant (y 56–183); rows 0–6 and 23–29 are
+  black, all entries one blank tile (`0x300` in the opening). Some scenes fill the whole
+  quadrant, e.g. with a stripe texture under sprite characters. The sprite table is
+  copied to VRAM `$1000` each frame.
 - VRAM is full during scenes: each scene loads up to `0x14` sectors from `$3000`, and
   tiles `0x80`–`0x37F` hold other graphics; no 16-tile group is free through the whole
   opening. BG palettes 4–15 are unused (BAT entries use 0–1).
@@ -146,6 +150,59 @@ kiosk), 7682–7685 (gun and holy-sword lines). None is in a file table or loade
   bank `0x68` +`0x11CC`, `0x69` +`0x1CF3`, `0x6A` +`0x1D6D`, `0x71` +`0x1000`. In the
   translated build `0x6B` +`0x1A89` is in use. CD RAM banks `0x86`–`0x87` are all zero.
 - Disc: the last 150 sectors of the data track (37678–37827) are zero and read by nothing.
+
+## Cutscene subtitles
+
+`tools/subs.py` (runtime `tools/subs.s`, assembled by `tools/asm6280.py`) is the last
+step of `build.py`; it refuses to write anywhere that is not still `FF` (or zero, on disc).
+
+- Text: `tr/subs.tsv`, one line per spoken line: clip index (sector 35 table), start and
+  end in seconds from the clip's first sample, EN, FR. Times come from local Whisper
+  transcripts (word timings); transcripts and Japanese text stay out of the repo.
+  A line wider than 236 px wraps; more than two lines become several screens, the time
+  split by length. Cues show `LEAD` frames early, linger `TAIL`, last at least `MIN_LEN`.
+  Whisper starts a line 0.28 s before its speech energy rises (median over 224 lines;
+  ends 0.08 s), so starts are moved `WHISPER_LATE` later. The voice clock starts within
+  a frame of the first ADPCM sample (MAME, opening clips).
+- Disc: one block per clip from sector 37678 on: `SB`, cues, `FF FF`. Cue = start and
+  end frame (little-endian, from the moment AD_STAT reports the voice playing), payload
+  size, payload: first line (0 top, 1 bottom), then per line x, glyph codes (index + 2),
+  `01` next line / `00` end. A block is at most 8 KiB.
+- Hooks: `$8267` (bank `0x6E`, the scene's `JSR AD_CPLAY`, main thread) goes to
+  `play_entry` (bank `0x69`, `$5CF3`, with the clip table), which looks the clip's sector
+  up and CD_READs its block into CD RAM bank `0x87` at `$A000`, then calls AD_CPLAY.
+  `$4107` (vsync hook) goes to `vs_entry`, which runs the game's hook, then the subtitle
+  frame with banks `0x71` (font at `$9000`, storage and band tables at `$9A00`), `0x87`
+  (cues) and `0x68` (code and variables, `$D1CC`) mapped at MPR4–6; `$D0`–`$D9` and
+  `$F7` are saved.
+- Screen: the text is 2 lines × 240 px in rows 24–27, columns 1–30 of the BAT quadrant on
+  screen (see "Voiced cutscenes"). Column c of line 0 is planes 0–1 of tile c, line 1
+  planes 2–3; band row k uses BG palette 12+k, whose colour i is white when bit k of i is
+  set (the cutscene pictures only use BG palette 0; an entry on screen with palette 12–15
+  blocks the claim). A scroll that is not a multiple of 256 hides the text.
+- Storage of the 30 tiles, tried in order each claim: rows 0–6 and 24–31 of the quadrant
+  beside, below or diagonal to the one on screen, used as tiles, which must hold the
+  entry of BAT row 23; else VRAM tiles `$7A0`, else `$3A0`, which must be zero and
+  unreferenced on screen. The band must hold the row-23 entry too, except in the last two tries (overlay): a quadrant
+  filled with a texture has no free band, so the band covers it and its 120 entries are
+  kept to put back. Overlay needs the band unchanged since the previous failed round (8
+  frames), so a picture being drawn is never covered. Sprites stay in front of the text.
+- It claims only while the main loop is idle (`$08` was set). Each idle frame it compares
+  the band and all storage words with what it wrote: if the scene took either, it gives
+  back only the words still holding its data, then claims again in the same frame when
+  only the storage was taken or on the first band loss of a cue (a new picture), else
+  `LOSTWAIT` frames later; a failed claim retries after 8. On a flip it gives the band back at once, storage top
+  rows first (they may be on screen next), then claims the new quadrant and re-uploads.
+- State: 0 off, 1 loading, 2 armed (waits ≤ `GIVEUP`×256 frames for the voice), 3
+  running; it stops after `QUIET` frames without voice (end, skip or next scene) or when
+  the `SB` mark is gone.
+- MAME check: `mame/substest.lua` (cut.lua inputs) logs the state each `EVERY` frames,
+  with `VARS` as the test build prints it; snapshots show the text. The opening (frames
+  4000–26200 with `cut.lua`) has 62 cues: all show, on screen 98.8% of their frames; the
+  rest is the claim frame and the wait after a second band loss in a cue. Save states do not carry a playing voice, so runs start at boot.
+  MAME also stops AD_CPLAY after the first 64 KiB of ADPCM (8.2 s at 16 kHz; the audio
+  goes silent too), so a test build (`SUBS_MAME=1 tools/build.py …`, `STICKY`) keeps a
+  started voice "playing" until the next clip. Never release a test build.
 
 ## Glyph rendering (hook point)
 

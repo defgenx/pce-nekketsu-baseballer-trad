@@ -48,9 +48,10 @@ The source is `tools/pocket/` (`cargo build --release`).
 ## What is translated
 
 Map dialogue, menus, item, skill and enemy names, the baseball commentary, quiz,
-shops, inns, the guild, save screens and battle menus. The voiced cutscenes are audio
-and stay in Japanese.
+shops, inns, the guild, save screens and battle menus. The voiced cutscenes keep their
+Japanese voices and get subtitles at the bottom of the picture.
 
-Tested headless in MAME: booting to the first room, a map message, and the field menu,
-settings, status and item screens. Battles, shops, inns and the Tour menu have not been
+Tested headless in MAME: the opening's subtitles, booting to the first room, a map
+message, and the field menu, settings, status and item screens. The subtitles of the
+later cutscenes have not been seen in the emulator yet. Battles, shops, inns and the Tour menu have not been
 seen in the emulator yet; their text was fitted to the Japanese layout from the code.
