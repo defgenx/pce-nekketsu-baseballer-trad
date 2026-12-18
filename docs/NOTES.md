@@ -275,6 +275,8 @@ is reached only after the intro (~10 min at -nothrottle).
   `$9C18`, which reads the event's battle bytes (+`0x17` kind, 5 = encounter shown by
   `$9CC3`) and returns the kind in `$BB`. Until a battle is seen, battle menu entries
   keep their Japanese width and the build refuses commentary in the sector-566 tail.
+- Subtitles of clips 0–41 are unseen (they need game progress). Clips 39, 48 and 49 are
+  mostly music, so their lines were left out; Whisper heard words in the music.
 
 ## Translation workflow
 
