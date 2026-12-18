@@ -57,7 +57,7 @@ def split_segments(segs, max_entries):
                         if (j - i) % 2 == 0 or j == len(p):
                             cands.add(p[i:j])
         winner = None
-        for c in cands:
+        for c in sorted(cands):     # fixed order: ties must not depend on hashing
             trial = {}
             hits = 0
             for t, ps in pieces.items():
