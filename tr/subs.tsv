@@ -107,8 +107,8 @@
 9	14.28	18.30	Captain, let's avenge Mr. Yamamoto.	Capitaine, vengeons M. Yamamoto.
 9	19.92	20.98	Y-yeah!	O-ouais !
 9	20.98	23.08	Ah! What's that?	Ah ! Qu'est-ce que c'est ?
-9	27.84	30.46	There! It's that guy!	Là ! C'est ce type !
-9	30.88	31.86	Row like your life depends on it!	Ramez comme si votre vie en dépendait !
+9	27.84	29.90	It's Gear!	C'est Gear !
+9	30.18	32.14	Lads, row like your lives depend on it!	Les gars, ramez comme si votre vie en dépendait !
 9	32.50	33.64	We'll help too!	On vous aide !
 9	34.64	35.04	Huh?	Hein ?
 9	44.52	47.76	Is that it? Yeah, that's it.	C'est lui ? Oui, c'est lui.
@@ -199,6 +199,7 @@
 14	48.28	53.52	Analysing combat ability. Processing complete.	Analyse des capacités de combat. Traitement terminé.
 14	55.20	55.80	Converting.	Conversion.
 14	60.76	61.64	Get back here!	Reviens ici !
+14	62.86	64.10	Linear evolution.	Évolution linéaire.
 14	64.48	67.60	Power level: minimum.	Niveau de puissance : minimum.
 15	0.00	3.78	D-damn it! You think I'll let you walk away!?	B-bon sang ! Tu crois que je vais te laisser partir !?
 15	4.70	10.00	Wait! Ultimate is a terrifying opponent. We can't beat him now.	Attendez ! Ultimate est un adversaire redoutable. On ne peut pas le battre maintenant.
@@ -423,8 +424,8 @@
 30	22.04	22.32	Huh?	Hein ?
 30	22.90	27.38	Chief... Lark... You two...	Chef... Lark... Vous deux...
 30	37.16	40.46	Don't size up a man's sister right in front of him!	On ne jauge pas la sœur d'un type sous ses yeux !
-30	42.22	45.90	Hey... my ship's sail...	Hé... la voile de mon navire...
-30	47.20	47.56	It'll be fine.	Ça ira.
+30	42.22	45.90	Hey! What about refitting my ship?	Hé ! Et la remise en état de mon navire ?
+30	47.20	52.20	It'll be fine. I'll show you I've got fire in me. Anytime.	Ça ira. Je vous montrerai que j'ai le feu en moi. Quand vous voulez.
 30	57.46	58.72	Grown-ups can be cute, huh.	C'est mignon, les adultes, hein.
 30	59.42	61.12	But your brother's a good guy, huh.	Mais ton frère est un chic type, hein.
 30	62.40	64.84	Shoma, that remark is dangerous.	Shoma, cette remarque est dangereuse.
@@ -456,6 +457,7 @@
 33	9.84	12.44	This pitch...	Cette balle...
 33	14.42	22.00	So that's Shoma's Holy Ball... Amazing!	Voilà la Balle Sacrée de Shoma... Incroyable !
 33	22.00	33.94	Cu-curse you... To think you had such power...	Ma-maudits... Dire que vous aviez une telle puissance...
+33	34.30	51.90	Dark... Baseballer...	Baseballeur... Noir...
 33	59.72	62.70	We won!	On a gagné !
 33	63.94	65.44	How can this be!?	Comment est-ce possible !?
 33	72.60	74.00	Chonwa!	Chonwa !
@@ -645,6 +647,7 @@
 41	214.70	216.08	Hey, what are you thinking?	Hé, à quoi tu penses ?
 41	216.88	221.34	Annie, play first game with my team.	Annie, premier match avec mon équipe.
 41	222.98	225.56	You're not thinking of making my sister the prize, are you?	Tu comptes pas faire de ma sœur un trophée, j'espère ?
+41	226.96	229.20	Argh! As if I'm going off on any journey now!	Bon sang ! Pas question que je parte en voyage !
 41	229.72	231.80	Nobody lays a finger on my sister.	Personne ne touche à ma sœur.
 41	232.46	234.52	If you insist, you'll have to get me out first.	Si tu insistes, faudra d'abord me battre.
 41	235.50	238.60	Before that, I plan to beat the Holy Magnum.	Avant ça, je compte bien battre la Holy Magnum.
