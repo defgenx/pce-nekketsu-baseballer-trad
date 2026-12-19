@@ -11,7 +11,7 @@ the releases.
 ## Getting the translated game
 
 Download `nekketsu-build` for your system from the
-[latest release](https://github.com/defgenx/pce-nekketsu-trad/releases):
+[latest release](https://github.com/defgenx/pce-nekketsu-baseballer-trad/releases):
 
 | System  | File                          |
 |---------|-------------------------------|
