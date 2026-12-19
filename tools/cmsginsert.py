@@ -120,7 +120,7 @@ def build(file8k, strings, lang, font):
                         seg_index[p] = k
                         entries[k] = font.encode_line(p)
                     out.append(seg_index[p])
-        out.append(0xFE)
+        out += b'\xFE\xFF'      # end page, end message: the copy at $803E stops only at FF
         blobs.append(bytes(out))
 
     region = bytearray()
@@ -135,7 +135,7 @@ def build(file8k, strings, lang, font):
 
     # Messages are pointed to one by one; the dictionary pool and name tables must each
     # stay contiguous (lengths come from the next pointer). Messages spill into the FF
-    # tail only when the data region is full (docs/NOTES.md: tail use is unverified).
+    # tail only when the data region is full (docs/NOTES.md).
     tail = bytearray()
     need = _fixed_size(file8k, strings, lang, entries, font)
     room = DATA[1] - DATA[0] - need

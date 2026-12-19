@@ -273,7 +273,8 @@ in game on map 2050's manga message (`mame/navrun.sh` with `POKE=`).
 Free SSC RAM (`FF` padding of the main program, unchanged in gameplay): bank `0x68`
 +`0x11CC` (3636 B), `0x69` +`0x1CF3` (781 B), `0x6A` +`0x1D6D` (659 B), `0x6B` +`0x1A89`
 (1399 B, filled by the rebuilt name bank, `tools/nameinsert.py`), `0x6C` +`0x1DF0` (528 B, hook), `0x70` +`0xAAF` (5457 B, data), `0x71`
-+`0x1000` (4096 B). Not yet checked during battles.
++`0x1000` (4096 B). Through a whole battle only our own code writes them (write watchpoints,
+`mame/nav.lua` `WPADDR`), and the game writes none of CD RAM bank `0x87`.
 
 ## Gameplay save state
 
@@ -294,13 +295,13 @@ is reached only after the intro (~10 min at -nothrottle).
 
 - Engine for format 3 not yet located.
 - Quiz data from `$C71A` not decoded.
-- Free SSC RAM not checked during battles.
-- No battle has been reached in MAME (nor a way out of the first room: the Prez in the
-  exit gap only talks from the JP `door.sta` spot). Battles start from map events: the
-  event interpreter (`$9973`, jump table `$997C`, type `$BD & 0x1F`) runs type 23 at
+- Battles are reached from a state saved outside town (`mame/play.sh` autosaves while a
+  person plays). From boot in MAME the hero can't leave the first room: the Prez stays in
+  the exit gap after her talk, on the Japanese disc too. Battles start from map events:
+  the event interpreter (`$9973`, jump table `$997C`, type `$BD & 0x1F`) runs type 22 at
   `$9C18`, which reads the event's battle bytes (+`0x17` kind, 5 = encounter shown by
-  `$9CC3`) and returns the kind in `$BB`. Until a battle is seen, battle menu entries
-  keep their Japanese width and the build refuses commentary in the sector-566 tail.
+  `$9CC3`) and returns the kind in `$BB`. Battle menu entries still keep their Japanese
+  width.
 - Subtitles of clips 0–41 are unseen (they need game progress). Clips 39, 48 and 49 are
   mostly music, so their lines were left out; Whisper heard words in the music.
 
@@ -334,4 +335,7 @@ is reached only after the intro (~10 min at -nothrottle).
   contiguous (a length is the next pointer minus this one); messages are individually
   pointed. `tools/cmsginsert.py` splits segments into shared dictionary pieces (all but
   the last of even length) and puts messages in `$86D9`–`$9314` first, spilling into the
-  `FF` tail `$9DB0`–`$A000` only when needed.
+  `FF` tail `$9DB0`–`$A000` only when needed (nothing writes the tail during a battle; the
+  disc read of the next file overwrites it after). Each message ends `FE FF` as on the
+  disc: `$803E` copies a message to the buffer at `$3AC0` up to its `FF`, and without one
+  the copy runs over RAM up to `$4100` (the vsync hook), which hangs the battle.

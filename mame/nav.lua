@@ -21,8 +21,8 @@ if cpu.debug then
   if os.getenv("BPADDR") then   -- one extra breakpoint: BPADDR (hex), BPCOND, BPACT
     cpu.debug:bpset(tonumber(os.getenv("BPADDR"), 16), os.getenv("BPCOND") or "1", os.getenv("BPACT") .. " ; go")
   end
-  if os.getenv("WPADDR") then   -- one read watchpoint: WPADDR (hex, logical), logs PC and banks
-    cpu.debug:wpset(sp, "r", tonumber(os.getenv("WPADDR"), 16), 1, "1", 'logerror "W pc=%04x m2=%02x m3=%02x m4=%02x m5=%02x m6=%02x\\n",pc,mpr2,mpr3,mpr4,mpr5,mpr6 ; go')
+  if os.getenv("WPADDR") then   -- one watchpoint: WPADDR (hex, physical), WPLEN, WPMODE r/w; logs PC and banks
+    cpu.debug:wpset(sp, os.getenv("WPMODE") or "r", tonumber(os.getenv("WPADDR"), 16), tonumber(os.getenv("WPLEN") or "1"), "1", 'logerror "W pc=%04x m2=%02x m3=%02x m4=%02x m5=%02x m6=%02x\\n",pc,mpr2,mpr3,mpr4,mpr5,mpr6 ; go')
   end
   cpu.debug:bpset(0x8b45, "mpr4==6c",'logerror "G %02x%02x be=%02x buf=%04x c3=%02x m2=%02x m3=%02x m5=%02x m6=%02x r1=%04x\\n",b@20c5,b@20c4,b@20be,w@20c6,b@20c3,mpr2,mpr3,mpr5,mpr6,w@(2101+s)+1 ; go')
 end
@@ -85,6 +85,19 @@ emu.register_frame_done(function()
     local fh = io.open("ram.bin", "wb")
     for a = tonumber(os.getenv("RAMLO") or "1f0000", 16), tonumber(os.getenv("RAMHI") or "1f1fff", 16) do fh:write(string.char(sp:read_u8(a))) end
     fh:close()
+  end
+  if dbg and n == tonumber(os.getenv("TRACEAT") or "-1") then  -- TRACEAT..TRACEEND: CPU trace to trace.log
+    dbg:command('trace trace.log,maincpu,noloop,{tracelog "%02x %02x%02x%02x %02x ",mpr2,mpr3,mpr4,mpr5,s}')
+  end
+  if dbg and n == tonumber(os.getenv("TRACEEND") or "-1") then dbg:command("trace off,maincpu") end
+  if os.getenv("ERRLOG") then  -- ERRLOG: size of MAME's error.log each frame (finds when warnings start)
+    local fh = io.open("error.log", "r")
+    if fh then log:write(string.format("err %d %d\n", n, fh:seek("end"))); fh:close() end
+  end
+  if os.getenv("MPRLOG") then  -- MPRLOG: MPR0-7 each frame
+    local t = {}
+    for k = 0, 7 do t[#t + 1] = string.format("%02x", cpu.state["MPR" .. k].value) end
+    log:write(string.format("mpr %d %s pc=%04x\n", n, table.concat(t, " "), cpu.state["PC"].value))
   end
   if os.getenv("ZPLOG") then
     log:write(string.format("z %d trg=%02x pc=%04x\n", n, sp:read_u8(0x1f002d), cpu.state["PC"].value))
