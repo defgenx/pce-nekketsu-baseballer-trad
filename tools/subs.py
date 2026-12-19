@@ -25,6 +25,7 @@ FONT_BANK, FONT_ORG, FONT_END = 0x71, 0x9000, 0xA000
 CUE_BANK, CUEBUF, CUEBUF_MAX = 0x87, 0xA000, 0x2000
 VTA, VTB = 0x7A0, 0x3A0                  # VRAM storage tiles, tried in this order
 TABLE_ORG = 0x9A00                       # storage and band tables, after the font
+RENDERBUF = TABLE_ORG - 30 * 32            # the cue being drawn (NTILES tiles, tools/subs.s)
 VSYNC_HOOK = (0x69, 0x0107, bytes([0x4C, 0xA5, 0x42]))   # JMP $42A5
 PLAY_CALL = (0x6E, 0x0267, bytes([0x20, 0x3F, 0xE0]))    # JSR AD_CPLAY
 
@@ -240,7 +241,7 @@ def build(iso, lang, tsv=os.path.join(HERE, '..', 'tr', 'subs.tsv')):
         clips.append((sectors[k], sub, n))
         sub += n
 
-    consts = dict(font_syms, HOOK_ORG=HOOK_ORG, CODE_ORG=CODE_ORG, TABLE_ORG=TABLE_ORG, CODE_BANK=CODE_BANK,
+    consts = dict(font_syms, RENDERBUF=RENDERBUF, HOOK_ORG=HOOK_ORG, CODE_ORG=CODE_ORG, TABLE_ORG=TABLE_ORG, CODE_BANK=CODE_BANK,
                   FONT_BANK=FONT_BANK, CUE_BANK=CUE_BANK, CUEBUF=CUEBUF, VTA=VTA, VTB=VTB, LOSTWAIT=30, QUIET=8, GIVEUP=3,
                   STICKY=0xFF if os.environ.get('SUBS_MAME') else 0)
     head, tables = table_source(clips)
@@ -261,8 +262,8 @@ def build(iso, lang, tsv=os.path.join(HERE, '..', 'tr', 'subs.tsv')):
         if iso[at:at + len(data)] != b'\xff' * len(data):
             raise ValueError('section $%04X: target not free' % org)
         out[at] = bytes(data)
-    if FONT_ORG + len(font_bytes) > TABLE_ORG:
-        raise ValueError('font: %d bytes over' % (FONT_ORG + len(font_bytes) - TABLE_ORG))
+    if FONT_ORG + len(font_bytes) > RENDERBUF:
+        raise ValueError('font: %d bytes over' % (FONT_ORG + len(font_bytes) - RENDERBUF))
     at = bank_offset(FONT_BANK, FONT_ORG - 0x8000)
     if iso[at:at + len(font_bytes)] != b'\xff' * len(font_bytes):
         raise ValueError('font target not free')

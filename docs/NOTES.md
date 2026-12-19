@@ -205,7 +205,14 @@ step of `build.py`; it refuses to write anywhere that is not still `FF` (or zero
   unreferenced on screen. The band must hold the row-23 entry too, except in the last two tries (overlay): a quadrant
   filled with a texture has no free band, so the band covers it and its 120 entries are
   kept to put back. Overlay needs the band unchanged since the previous failed round (8
-  frames), so a picture being drawn is never covered. Sprites stay in front of the text.
+  frames), so a picture being drawn is never covered. While text is on screen a raster split
+  (`rcr_irq`, `$220A` hook) turns sprites off from its first line to the band's end, so
+  they never cover it; the game's hook and `$F5` flags come back when the text goes.
+- The next cue is drawn ahead into `RENDERBUF` (font bank, before the tables), `RGLYPHS`
+  glyphs a frame, so a cue starts with its tiles ready. A frame does at most one heavy step
+  (release, the BAT scan, `TRIESPF` claim tries with the upload): a hook that outlasts the
+  frame lets the BIOS write the scroll mid-picture, which shows a strip of the picture in
+  the band for a frame.
 - It claims only while the main loop is idle (`$08` was set). Each idle frame it compares
   the band and all storage words with what it wrote: if the scene took either, it gives
   back only the words still holding its data, then claims again in the same frame when
@@ -215,10 +222,14 @@ step of `build.py`; it refuses to write anywhere that is not still `FF` (or zero
 - State: 0 off, 1 loading, 2 armed (waits ≤ `GIVEUP`×256 frames for the voice), 3
   running; it stops after `QUIET` frames without voice (end, skip or next scene) or when
   the `SB` mark is gone.
+- A line spoken while the game loads the next scene (main loop busy to the clip's end)
+  can never be claimed: its start in `tr/subs.tsv` goes before the load (clip 46's last line).
 - MAME check: `mame/substest.lua` (cut.lua inputs) logs the state each `EVERY` frames,
-  with `VARS` as the test build prints it; snapshots show the text. The opening (frames
-  4000–26200 with `cut.lua`) has 62 cues: all show, on screen 98.8% of their frames; the
-  rest is the claim frame and the wait after a second band loss in a cue. Save states do not carry a playing voice, so runs start at boot.
+  with `VARS` as the test build prints it; `mame/bandscan.lua` (`bandrun.sh`) counts text
+  and picture pixels in the band on every frame. The opening (frames 4000–26200 with
+  `cut.lua`) has 63 cue windows: all show, text on 98.3% of their frames (the claim frames
+  and the wait after a second band loss in a cue), and no frame has picture in the band at
+  a cue change; picture there is only the full-screen texture scenes around the overlay. Save states do not carry a playing voice, so runs start at boot.
   MAME also stops AD_CPLAY after the first 64 KiB of ADPCM (8.2 s at 16 kHz; the audio
   goes silent too), so a test build (`SUBS_MAME=1 tools/build.py …`, `STICKY`) keeps a
   started voice "playing" until the next clip. Never release a test build.

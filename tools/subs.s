@@ -26,6 +26,7 @@ vs_entry:                       ; user vsync hook ($4107 jumps here)
         TII $20D0,zsave,10
         TXA
         JSR frame
+        JSR mask
         TII zsave,$20D0,10
         PLA
         STA $F7
@@ -37,6 +38,105 @@ vs_entry:                       ; user vsync hook ($4107 jumps here)
         PLA
         TAM #$10
         RTS
+
+rcr_irq:                        ; BIOS hsync hook ($220A, set by mask): sprites off at the
+        ST0 #5                  ; first raster line, back on at the second
+        LDA rc_phase
+        BNE .on
+        LDA $F3
+        AND #$BF
+        STA !$0002
+        LDA $F4
+        STA !$0003
+        ST0 #6
+        LDA #<RCBOT
+        STA !$0002
+        LDA #>RCBOT
+        STA !$0003
+        INC rc_phase
+        RTS
+.on:    LDA $F3
+        STA !$0002
+        LDA $F4
+        STA !$0003
+        ST0 #6
+        LDA rc_top
+        STA !$0002
+        LDA rc_top+1
+        STA !$0003
+        STZ rc_phase
+        RTS
+; Sprites are drawn over the background, so they would cover the text: while it is on
+; screen, a raster split (rcr_irq) turns them off from the cue's first text line to the
+; band's end. CR and RCR are written here too, as the BIOS has already set this frame's.
+mask:   LDA st_shown
+        BEQ .off
+        JSR quad
+        BCS .off
+        CMP st_q
+        BNE .off
+        LDA rc_on
+        BNE .set
+        LDA $F5
+        STA rc_f5
+        LDA $220A
+        STA rc_vec
+        LDA $220B
+        STA rc_vec+1
+        LDA #<rcr_irq
+        STA $220A
+        LDA #>rcr_irq
+        STA $220B
+        LDA $F5
+        ORA #$C0                ; bit 6: call $220A; bit 7: BIOS leaves the scroll alone
+        STA $F5
+        INC rc_on
+.set:   LDX st_line0
+        LDA rctop_lo,X
+        STA rc_top
+        LDA rctop_hi,X
+        STA rc_top+1
+        STZ rc_phase
+        LDA $F3
+        ORA #$04                ; raster interrupt on
+        STA $F3
+        BRA .cr
+.off:   LDA rc_on
+        BEQ .x
+        STZ rc_on
+        LDA $F5
+        AND #$3F
+        STA st_t
+        LDA rc_f5
+        AND #$C0
+        ORA st_t
+        STA $F5
+        LDA rc_vec
+        STA $220A
+        LDA rc_vec+1
+        STA $220B
+        LDA $F3
+        AND #$FB
+        STA $F3
+.cr:    ST0 #5
+        LDA $F3
+        STA !$0002
+        LDA $F4
+        STA !$0003
+        ST0 #6
+        LDA rc_top
+        STA !$0002
+        LDA rc_top+1
+        STA !$0003
+.x:     RTS
+rctop_lo: .db <RCTOP0,<RCTOP1
+rctop_hi: .db >RCTOP0,>RCTOP1
+
+rc_on:    .db 0                 ; the split is installed
+rc_phase: .db 0                 ; 0: next raster line is the band top
+rc_top:   .dw 0                 ; RCR of the first masked line
+rc_f5:    .db 0                 ; BIOS hook flags and vector before mask took them
+rc_vec:   .dw 0
 
 play_entry:                     ; the scene's JSR AD_CPLAY ($8267) comes here
         TMA #$20
@@ -76,6 +176,8 @@ load:
         STZ st_want
         STZ st_rend+1
         STZ st_seen
+        STZ st_pdone            ; RENDERBUF may hold the last clip's cue at the same address
+        STZ st_rgo
         PLP
         LDX #NCLIPS-1
 .next:  LDA $FE
@@ -179,6 +281,8 @@ frame:
 .stop:  STZ st_state
         STZ st_want
         STZ st_rend+1
+        STZ st_pdone
+        STZ st_rgo
         JMP sync
 .cues:  LDA st_want             ; shown cue over?
         BEQ .adv
@@ -233,9 +337,62 @@ frame:
         INC st_ptr+1
         BRA .adv
 
+; One frame does at most one heavy step (release, the screen scan, claim tries + upload)
+; and then a render step only if it did none: more would make the hook outlast a frame,
+; and the BIOS would then write the scroll mid-picture.
+sync:   STZ st_heavy
+        JSR vsync
+        LDA st_heavy
+        BNE .x
+        JMP prep
+.x:     RTS
+
+; Draw ahead into RENDERBUF, a step per frame, idle or not (RAM only): the cue waiting to
+; be shown (st_rend), else the next one (st_ptr), so a cue starts with its text ready.
+prep:   LDA st_state
+        CMP #2
+        BCC .x
+        LDA st_rend+1
+        BEQ .next
+        LDX st_rend
+        LDY st_rend+1
+        BRA .tgt
+.next:  LDA st_ptr
+        STA ZP_TP
+        LDA st_ptr+1
+        STA ZP_TP+1
+        LDY #1
+        LDA (ZP_TP),Y
+        CMP #$FF                ; no cue left in the block
+        BEQ .x
+        LDA st_ptr
+        CLC
+        ADC #5
+        TAX
+        LDA st_ptr+1
+        ADC #0
+        TAY
+.tgt:   CPX st_pnext
+        BNE .new
+        CPY st_pnext+1
+        BEQ .same
+.new:   STX st_pnext
+        STY st_pnext+1
+        STZ st_rgo
+        STZ st_pdone
+.same:  LDA st_pdone
+        BNE .x
+        JSR render
+        BCC .x
+        INC st_pdone
+.x:     RTS
+
 ; Bring VRAM in line with st_want, only while the main loop is idle. The BAT is 64 x 64:
 ; the text sits in the quadrant on screen, its tiles in the quadrant beside it or in VRAM.
-sync:
+vsync:
+        LDA st_scan             ; the scan is usable only by the next idle frame
+        STA st_scanok
+        STZ st_scan
         LDA st_idle
         BNE .go
         RTS
@@ -250,7 +407,7 @@ sync:
         BEQ .lost
         LDA st_storok
         BNE .kept
-        STZ st_retry            ; only the storage was taken: move it this frame
+        STZ st_retry            ; only the storage was taken: move it next frame
         BRA .rel
 .lost:  LDA #1                  ; the scene took the band: claim again now the first time
         STA st_lost             ; in a cue (a new picture), later after that
@@ -264,17 +421,36 @@ sync:
         BRA .rel
 .kept:  LDA st_want
         BNE .draw
-.rel:   JSR release
+.rel:   INC st_heavy
+        JMP release
 .draw:  LDA st_rend+1
         BEQ .show
-        JSR render
+        LDA st_pdone            ; drawn ahead (prep)?
+        BEQ .r1
+        LDA st_pnext
+        CMP st_rend
+        BNE .r1
+        LDA st_pnext+1
+        CMP st_rend+1
+        BEQ .drawn
+.r1:    RTS
+.drawn: TII RENDERBUF,tilebuf,NTILES*32
+        LDA st_rend
+        STA ZP_TP
+        LDA st_rend+1
+        STA ZP_TP+1
+        LDA (ZP_TP)             ; first line of the cue: 0 top, 1 bottom
+        STA st_line0
         STZ st_rend+1
         STZ st_lost
         STZ st_losses
         LDA #1
         STA st_dirty
+        LDA st_shown
+        BNE .show
+        RTS                     ; claim from the next frame
 .show:  LDA st_want
-        BEQ .ret
+        BEQ .r0
         LDA st_shown
         BEQ .claim
         LDA st_dirty
@@ -282,18 +458,32 @@ sync:
         JSR uptiles             ; storage checked this frame: still ours
         STZ st_dirty
 .pal:   JSR palok
-        BEQ .ret
+        BEQ .r0
         JMP palettes
+.r0:    RTS
 .claim: LDA st_retry             ; a failed or lost claim waits a few frames
         BEQ .try
         DEC st_retry
         RTS
-.try:   STZ st_lost
+.try:   LDA st_scanok
+        BNE .tries
+        STZ st_lost
         JSR quad
         BCS .ret
         STA st_q
         JSR batscan
+        LDA #1                  ; the scan and one try fit in a frame, the rest wait
+        STA st_n
         LDX #0
+        BRA .go1
+.tries: JSR quad
+        BCS .ret
+        CMP st_q
+        BNE .ret                ; flipped since the scan: scan again
+        LDA #TRIESPF
+        STA st_n
+        LDX st_i
+.go1:   INC st_heavy
 .t:     STX st_i
         LDA tries,X
         AND #$80
@@ -314,8 +504,13 @@ sync:
         LDX st_i
         INX
         CPX #NTRIES
+        BEQ .fail
+        DEC st_n
         BNE .t
-        JSR saveband            ; the next overlay try needs this band unchanged
+        STX st_i
+        INC st_scan             ; more tries next frame
+        RTS
+.fail:  JSR saveband            ; the next overlay try needs this band unchanged
         LDA #8
         STA st_retry
         RTS
@@ -358,6 +553,11 @@ quad:                           ; C clear and A = quadrant on screen (bit 0 BXR 
 ; 4 and 5 VRAM tiles VTA and VTB; bit 7: overlay, the band covers a band that is not blank.
 tries:  .db $11,$12,$13,4,5,$84,$85
 NTRIES = 7
+TRIESPF = 2                     ; claim tries per frame
+RGLYPHS = 16                    ; glyphs drawn per frame
+RCTOP0 = 64+192-2               ; raster counter: 64 + screen line; a split takes effect a
+RCTOP1 = 64+208-2               ; line late, so it starts 2 lines above the text line
+RCBOT = 64+224                  ; sprites back after the band (rows 24-27)
 
 setmode:                        ; X = storage set (0-3 BAT quadrant, 4 VTA, 5 VTB)
         STX st_k
@@ -870,32 +1070,54 @@ upload:                         ; palettes, tiles, then the 4 band rows (palette
         RTS
 bandpal: .db $C0,$D0,$E0,$F0
 
-; --- render the cue payload at st_rend into tilebuf -------------------------------------
+; --- render the cue payload at st_rend ---------------------------------------------------
 ; Payload: first line (0 top, 1 bottom), then per line: x, glyph codes (2+), 01 = next
-; line, 00 = end. Column c of line L is tilebuf + c*32 + L*16: 8 words of planes 0-1
-; (L=0) or 2-3 (L=1), glyph rows at pixel rows 2-13 of the 16-pixel line.
-render:
-        STZ tilebuf
-        TII tilebuf,tilebuf+1,NTILES*32-1
-        LDA st_rend
+; line, 00 = end. Column c of line L is +c*32 + L*16: 8 words of planes 0-1 (L=0) or 2-3
+; (L=1), glyph rows at pixel rows 2-13 of the 16-pixel line. Drawn into RENDERBUF at most
+; RGLYPHS glyphs per call; tilebuf (what check compares VRAM with) gets it in one copy.
+render:                         ; payload st_pnext; C set when done
+        LDA st_rgo
+        BNE .cont
+        STZ RENDERBUF
+        TII RENDERBUF,RENDERBUF+1,NTILES*32-1
+        LDA st_pnext
         STA ZP_TP
-        LDA st_rend+1
+        LDA st_pnext+1
         STA ZP_TP+1
         JSR .get
         STA st_line
-.line:  JSR .get
+        JSR .get
         STA st_x
+        INC st_rgo
+        BRA .go
+.cont:  LDA st_rpos
+        STA ZP_TP
+        LDA st_rpos+1
+        STA ZP_TP+1
+.go:    LDA #RGLYPHS
+        STA st_gn
 .gl:    JSR .get
         CMP #2
         BCC .ctl
         SBC #2
         JSR glyph
-        BRA .gl
+        DEC st_gn
+        BNE .gl
+        LDA ZP_TP
+        STA st_rpos
+        LDA ZP_TP+1
+        STA st_rpos+1
+        CLC
+        RTS
 .ctl:   CMP #1
         BNE .end
         INC st_line
-        BRA .line
-.end:   RTS
+        JSR .get
+        STA st_x
+        BRA .gl
+.end:   STZ st_rgo
+        SEC
+        RTS
 .get:   LDA (ZP_TP)
         INC ZP_TP
         BNE .g
@@ -937,10 +1159,10 @@ glyph:                          ; A = glyph index, drawn at st_x on st_line
         ASL A
         ORA ZP_T
         CLC
-        ADC #<tilebuf
+        ADC #<RENDERBUF
         STA ZP_BP
         LDA ZP_BP+1
-        ADC #>tilebuf
+        ADC #>RENDERBUF
         STA ZP_BP+1
         LDA ZP_BP
         CLC
@@ -1015,6 +1237,17 @@ st_a:     .dw 0
 st_i:     .db 0
 st_r:     .db 0
 st_p:     .db 0
+st_n:     .db 0                 ; claim tries left this frame
+st_scan:  .db 0                 ; batscan ran this frame (st_q, st_pal, st_refa/b set)
+st_scanok: .db 0                ; ... in the previous idle frame
+st_rgo:   .db 0                 ; a render is under way
+st_pnext: .dw 0                 ; payload being drawn in RENDERBUF
+st_pdone: .db 0                 ; ... and it is complete
+st_heavy: .db 0                 ; this frame's sync did a heavy step
+st_line0: .db 0                 ; first line of the cue on screen
+st_t:     .db 0
+st_rpos:  .dw 0                 ; its next payload byte
+st_gn:    .db 0                 ; glyphs left this call
 st_args:  .ds 8
 zsave:    .ds 10
 tilebuf:  .ds NTILES*32
