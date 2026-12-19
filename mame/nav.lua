@@ -1,6 +1,6 @@
 -- Load STATE, then follow PATH: ";"-separated steps. "x,y" walks toward (x,y) (stops when
 -- reached or stuck 30 frames); "Dn"/"Un"/"Ln"/"Rn" hold a direction n frames; "In"/"Tn"
--- press button I/II n frames; "Wn" waits. Logs position to nav.log. POKE: see below.
+-- press button I/II n frames; "Pn" presses I for n frames whenever a message page waits; "Wn" waits. Logs position to nav.log. POKE: see below.
 -- STATE=boot starts from power-on (disc reads then work, unlike after a state load).
 local m = manager.machine
 local cpu = m.devices[":maincpu"]
@@ -26,8 +26,13 @@ if cpu.debug then
   end
   cpu.debug:bpset(0x8b45, "mpr4==6c",'logerror "G %02x%02x be=%02x buf=%04x c3=%02x m2=%02x m3=%02x m5=%02x m6=%02x r1=%04x\\n",b@20c5,b@20c4,b@20be,w@20c6,b@20c3,mpr2,mpr3,mpr5,mpr6,w@(2101+s)+1 ; go')
 end
+-- The page wait ($9543, bank 0x6D) prints to the debugger console; Lua counts the lines.
+local dbg = m.debugger
+if cpu.debug then cpu.debug:bpset(0x9543, "mpr4==6d", 'printf "W" ; go') end
+local seen = 0
 local log = io.open("nav.log", "w")
 local function pos() return sp:read_u8(0x1f0042) + 256 * sp:read_u8(0x1f0043), sp:read_u8(0x1f0044) + 256 * sp:read_u8(0x1f0045) end
+local waiting = false
 local n, si, left, doneAt, stuck, lastp, steptime = 0, 1, nil, nil, 0, nil, nil
 local function release() for _, fld in pairs(f) do fld:set_value(0) end end
 emu.register_frame_done(function()
@@ -63,6 +68,10 @@ emu.register_frame_done(function()
   end
   if n < 4 then return end
   release()
+  local lines = dbg and #dbg.consolelog or 0
+  waiting = lines > seen
+  if os.getenv("PADLOG") then log:write(string.format("pad %d %d\n", n, lines - seen)) end
+  seen = lines
   local x, y = pos()
   if n % every == 0 then scr:snapshot(string.format("n%05d.png", n)) end
   if n == tonumber(os.getenv("VRAMAT") or "-1") then  -- VRAMAT: write VRAM to vram.bin and exit (reading disturbs the VDC)
@@ -108,6 +117,12 @@ emu.register_frame_done(function()
   end
   local k, v = st:match("^(%a)(%d+)$")
   left = left or tonumber(v)
+  if k == "P" then  -- Pn: for n frames, press I whenever the map printer waits on a page ($9543)
+    if waiting and left % 8 < 4 then f.I:set_value(1) end
+    left = left - 1
+    if left <= 0 then si = si + 1; left = nil end
+    return
+  end
   if k ~= "W" then f[k]:set_value(1) end
   left = left - 1
   if left <= 0 then si = si + 1; left = nil end
