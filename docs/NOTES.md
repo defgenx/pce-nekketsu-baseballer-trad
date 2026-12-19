@@ -102,10 +102,18 @@ The voiced cutscenes show no text: pictures plus spoken dialogue (see "Voiced cu
      dakuten/handakuten tables `$9480`/`$94A0`. Every small-font code `0x41`–`0x96` has
      a byte, so Latin text goes through the inverse table with no code change.
 
+### Leftovers
+
+`tools/jpscan.py LANG` builds a language in memory and lists every Japanese run it leaves
+byte-identical, skipping the dead areas below. On a full build it lists only dead copies
+of map text that is translated where the game reads it (after a bank's last message, or
+in a bank whose table is empty), plus binary data that decodes as kana.
+
 Leftovers of other builds, not translated: sectors 0–2 (IPL, must stay as is), 19–21
 (a four-doctor weapons lab with BP prices; the game's lab is the Cyborg Lab in map
 dialogue), 30–31 (mecha weapon list), 4404–4425 (robot garage), 4804–5028 (a floating-city
-kiosk), 7682–7685 (gun and holy-sword lines). None is in a file table or loaded.
+kiosk), 7682–7685 (gun and holy-sword lines). None is in a file table or loaded. Map script banks
+whose message table is empty (for example sector 6058) hold only text of an older build.
 
 ## Voiced cutscenes
 
