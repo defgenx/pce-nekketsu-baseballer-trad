@@ -159,6 +159,12 @@ step of `build.py`; it refuses to write anywhere that is not still `FF` (or zero
 - Text: `tr/subs.tsv`, one line per spoken line: clip index (sector 35 table), start and
   end in seconds from the clip's first sample, EN, FR. Times come from local Whisper
   transcripts (word timings); transcripts and Japanese text stay out of the repo.
+- Hearing check: Whisper large-v3-turbo and large-v3, then ReazonSpeech k2 v2 (local,
+  Japanese TV audio, no vocabulary prompt), compared per line as kana readings. Lines
+  where v3 and ReazonSpeech match under 0.75, and speech ReazonSpeech found between
+  lines, went to ElevenLabs Scribe (about 10 min of audio, 0.3 credit/s). The game
+  script settles names and homophones (seisenshu "Holy Player", Chonwa, Arrow 75,
+  Seaman Lariat). Whisper also writes text over music ("thanks for watching"); none is kept.
   A line wider than 236 px wraps; more than two lines become several screens, the time
   split by length. Cues show `LEAD` frames early, linger `TAIL`, last at least `MIN_LEN`.
   Whisper starts a line 0.28 s before its speech energy rises (median over 224 lines;
