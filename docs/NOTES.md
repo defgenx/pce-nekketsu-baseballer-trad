@@ -254,8 +254,11 @@ in game on map 2050's manga message (`mame/navrun.sh` with `POKE=`).
   same 32-byte cell (rows 0–1 blank) and no odd-cell shift, any other code goes back to
   the BIOS fetch at `$8B4D`. No text has been seen using this size; without it a pair
   code would come out as the kanji with that Shift-JIS value.
-- The map printer draws code `E3C4` as custom glyph `F000` (`$95B8`), so the pair
-  allocator never hands that code out (`RESERVED` in `tools/pairfont.py`).
+- The map printer (`$95B8`, bank `0x6D`) means to draw code `E3C4` as custom glyph
+  `F000` (翔, from the hero's name), but it tests only the high byte of `code − E3C4`.
+  So every code from `E3C4` to `E4C3` comes out as 翔 in map text and format-6
+  messages. The pair allocator never hands out those 189 codes (`RESERVED` in
+  `tools/pairfont.py`). No other printer on the disc has this test.
 
 Free SSC RAM (`FF` padding of the main program, unchanged in gameplay): bank `0x68`
 +`0x11CC` (3636 B), `0x69` +`0x1CF3` (781 B), `0x6A` +`0x1D6D` (659 B), `0x6B` +`0x1A89`

@@ -14,8 +14,9 @@ assert len(CHARSET) <= 128 and len(set(CHARSET)) == len(CHARSET)
 HI = list(range(0xE0, 0xF0)) + list(range(0xF1, 0xFA))
 LO = list(range(0x40, 0xFD))
 MAX_CODES = len(HI) * len(LO)
-# Codes never handed out: the map printer ($95B8) draws E3C4 as custom glyph F000.
-RESERVED = {(0xC4, 0xE3)}
+# Codes never handed out: the map printer ($95B8) means to draw E3C4 as custom glyph F000
+# but tests only the high byte of code - E3C4, so it does so for all of E3C4-E4C3.
+RESERVED = {(lo, hi) for hi in (0xE3, 0xE4) for lo in LO if 0xE3C4 <= hi << 8 | lo <= 0xE4C3}
 ROWS = 14       # cell rows 2-15 of the 16-row buffer; the BIOS 12x12 path fills 2-13
 PLANE = 128
 
