@@ -1,6 +1,6 @@
 -- Load STATE, then follow PATH: ";"-separated steps. "x,y" walks toward (x,y) (stops when
 -- reached or stuck 30 frames); "Dn"/"Un"/"Ln"/"Rn" hold a direction n frames; "In"/"Tn"
--- press button I/II n frames; "Pn" presses I for n frames whenever a message page waits; "Wn" waits. Logs position to nav.log. POKE: see below.
+-- press button I/II n frames; "Pn" answers n message pages with I (gives up after 600 frames without one); "Wn" waits. Logs position to nav.log. POKE: see below.
 -- STATE=boot starts from power-on (disc reads then work, unlike after a state load).
 local m = manager.machine
 local cpu = m.devices[":maincpu"]
@@ -32,7 +32,7 @@ if cpu.debug then cpu.debug:bpset(0x9543, "mpr4==6d", 'printf "W" ; go') end
 local seen = 0
 local log = io.open("nav.log", "w")
 local function pos() return sp:read_u8(0x1f0042) + 256 * sp:read_u8(0x1f0043), sp:read_u8(0x1f0044) + 256 * sp:read_u8(0x1f0045) end
-local waiting = false
+local waiting, pwait, pidle = false, 0, 0
 local n, si, left, doneAt, stuck, lastp, steptime = 0, 1, nil, nil, 0, nil, nil
 local function release() for _, fld in pairs(f) do fld:set_value(0) end end
 emu.register_frame_done(function()
@@ -117,10 +117,14 @@ emu.register_frame_done(function()
   end
   local k, v = st:match("^(%a)(%d+)$")
   left = left or tonumber(v)
-  if k == "P" then  -- Pn: for n frames, press I whenever the map printer waits on a page ($9543)
-    if waiting and left % 8 < 4 then f.I:set_value(1) end
-    left = left - 1
-    if left <= 0 then si = si + 1; left = nil end
+  if k == "P" then  -- Pn: answer n page waits of the map printer ($9543) with I, then go on
+    if waiting then
+      pwait = pwait + 1
+      if pwait > 8 and pwait <= 12 then f.I:set_value(1) end
+      if pwait == 9 then left = left - 1; log:write(string.format("%d page\n", n)) end
+      pidle = 0
+    else pwait = 0; pidle = pidle + 1 end
+    if left <= 0 or pidle > 600 then si = si + 1; left = nil; pidle = 0 end
     return
   end
   if k ~= "W" then f[k]:set_value(1) end
