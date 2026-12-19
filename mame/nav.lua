@@ -1,6 +1,7 @@
 -- Load STATE, then follow PATH: ";"-separated steps. "x,y" walks toward (x,y) (stops when
 -- reached or stuck 30 frames); "Dn"/"Un"/"Ln"/"Rn" hold a direction n frames; "In"/"Tn"
 -- press button I/II n frames; "Wn" waits. Logs position to nav.log. POKE: see below.
+-- STATE=boot starts from power-on (disc reads then work, unlike after a state load).
 local m = manager.machine
 local cpu = m.devices[":maincpu"]
 local sp = cpu.spaces["program"]
@@ -31,7 +32,15 @@ local n, si, left, doneAt, stuck, lastp, steptime = 0, 1, nil, nil, 0, nil, nil
 local function release() for _, fld in pairs(f) do fld:set_value(0) end end
 emu.register_frame_done(function()
   n = n + 1
-  if n == 2 then m:load(os.getenv("STATE") or "hub") return end
+  if os.getenv("STATE") == "boot" then  -- no state: replay explore.lua's boot inputs to the room
+    if n < 31000 then
+      release()
+      if (n >= 600 and n < 606) or (n >= 3600 and n < 3606) then f.N:set_value(1) end
+      if n > 4000 and n < 30400 and n % 300 < 5 then f.I:set_value(1) end
+      if n % 1000 == 0 then log:write(string.format("boot %d\n", n)); log:flush() end
+      return
+    end
+  elseif n == 2 then m:load(os.getenv("STATE") or "hub") return end
   if n == tonumber(os.getenv("POKEAT") or "3") and os.getenv("POKE") then
     -- POKE file: lines "<physical address hex> <bytes hex>", written after the state loads.
     for line in io.lines(os.getenv("POKE")) do
