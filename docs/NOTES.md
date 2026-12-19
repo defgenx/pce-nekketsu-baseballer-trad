@@ -242,10 +242,14 @@ in game on map 2050's manga message (`mame/navrun.sh` with `POKE=`).
   One language per patch.
 - Vertical placement: the glyph buffer is 16 rows (4 header bytes = rows 0–1, then
   2 bytes per row); the BIOS 12×12 path fills rows 2–13, and lines are 16 px apart.
-  Menu cursors cover cell rows 8–14, the lower part of a kana. Latin glyphs are drawn
-  2 rows lower than their 12-row source (capitals on cell rows 5–12, x-height 7–12,
-  descenders down to row 15), so the hook writes 14 rows. `$8B93` shifts odd cells only for
-  rows 2–13, so the hook shifts rows 14–15 itself first.
+  On screen a buffer row `r` is cell row `r − 2`, so only cell rows 0–13 can hold ink.
+  The menu cursor is UI tile `0x202`, put by the menus in the cell's lower tile row
+  (cell rows 8–15). Its 7-row arrow sat low against Latin text, so `tools/build.py`
+  redraws it with 5 rows (cell rows 8–12) in all 5 copies of the UI tile set (sectors 74,
+  98, 586, 1590, 15116). Latin glyphs are drawn 3 rows lower than their 12-row source:
+  capitals on cell rows 4–11, x-height 6–11, descenders down to row 13. A 3-row descender
+  (p q y ç Ç) loses one of its two equal middle rows. The hook writes 14 rows. `$8B93`
+  shifts odd cells only for rows 2–13, so the hook shifts rows 14–15 itself first.
 - 16×16 glyphs (`$BE` = 0): `$8B49` jumps to a second hook entry; a pair code gets the
   same 32-byte cell (rows 0–1 blank) and no odd-cell shift, any other code goes back to
   the BIOS fetch at `$8B4D`. No text has been seen using this size; without it a pair

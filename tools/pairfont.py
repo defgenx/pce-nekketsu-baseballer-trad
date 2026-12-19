@@ -21,9 +21,13 @@ PLANE = 128
 
 
 def lowered(rows):
-    """12-row glyph moved two rows down: its x-height then sits level with the menu
-    cursor, which is placed for 12x12 kana that fill the cell."""
-    return [0, 0] + rows
+    """12-row glyph moved three rows down, toward the menu cursor (cell rows 8-12); a
+    3-row descender loses one of its two equal middle rows to fit the 14 cell rows."""
+    rows = list(rows)
+    if rows[11]:
+        assert rows[9] == rows[10], 'descender rows 9 and 10 differ'
+        rows = rows[:10] + rows[11:] + [0]
+    return [0, 0, 0] + rows[:ROWS - 3]
 
 
 def code_of(n):

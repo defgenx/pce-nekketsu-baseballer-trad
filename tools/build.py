@@ -56,6 +56,29 @@ def quiz_record(old, s, lang, font):
 QUIZ_WIDTH = 28     # 14 words, two characters each
 
 
+# Menu cursor (UI tile 0x202): the game's 7-row arrow, and a 5-row one for tile rows 0-4,
+# level with the Latin text. Rows are colour-2 masks on colour 3; see docs/NOTES.md "Pair font".
+CURSOR_OLD = [0x40, 0x70, 0x7C, 0x7E, 0x7C, 0x70, 0x40, 0x00]
+CURSOR_NEW = [0x40, 0x70, 0x7C, 0x70, 0x40, 0x00, 0x00, 0x00]
+
+
+def cursor_tile(mask):
+    planes01 = b''.join(bytes([0xFF ^ m, 0xFF]) for m in mask)
+    return planes01 + bytes(16)
+
+
+def cursor_tiles(iso):
+    old, new = cursor_tile(CURSOR_OLD), cursor_tile(CURSOR_NEW)
+    n, at = 0, iso.find(old)
+    while at >= 0:
+        put(iso, at, new)
+        n += 1
+        at = iso.find(old, at + 32)
+    if n != 5:
+        raise ValueError('expected 5 cursor tiles, found %d' % n)
+    return n
+
+
 def build(iso, strings, lang):
     orig_iso = bytes(iso)
     font = pairfont.PairFont()
@@ -104,6 +127,9 @@ def build(iso, strings, lang):
     at = smallfont.FONT_SECTOR * SECTOR
     n = 0x97 * 32
     put(iso, at, smallfont.build_tiles(bytes(iso[at:at + n])))
+
+    # Menu cursor tile, in every copy of the UI tile set.
+    report['cursor tiles'] = cursor_tiles(iso)
 
     # Pair-font hook, glyph planes and pair table (last: needs every pair).
     for (bank, off), data in pairhook.build(font).items():

@@ -20,6 +20,9 @@ if cpu.debug then
   if os.getenv("BPADDR") then   -- one extra breakpoint: BPADDR (hex), BPCOND, BPACT
     cpu.debug:bpset(tonumber(os.getenv("BPADDR"), 16), os.getenv("BPCOND") or "1", os.getenv("BPACT") .. " ; go")
   end
+  if os.getenv("WPADDR") then   -- one read watchpoint: WPADDR (hex, logical), logs PC and banks
+    cpu.debug:wpset(sp, "r", tonumber(os.getenv("WPADDR"), 16), 1, "1", 'logerror "W pc=%04x m2=%02x m3=%02x m4=%02x m5=%02x m6=%02x\\n",pc,mpr2,mpr3,mpr4,mpr5,mpr6 ; go')
+  end
   cpu.debug:bpset(0x8b45, "mpr4==6c",'logerror "G %02x%02x be=%02x buf=%04x c3=%02x m2=%02x m3=%02x m5=%02x m6=%02x r1=%04x\\n",b@20c5,b@20c4,b@20be,w@20c6,b@20c3,mpr2,mpr3,mpr5,mpr6,w@(2101+s)+1 ; go')
 end
 local log = io.open("nav.log", "w")
@@ -39,10 +42,32 @@ emu.register_frame_done(function()
       end
     end
   end
+  if n == tonumber(os.getenv("POKEAT") or "3") and os.getenv("VPOKE") then
+    -- VPOKE: "<VRAM word address hex> <bytes hex>", written through the VDC (MAWR, VWR).
+    local a, hex = os.getenv("VPOKE"):match("^(%x+) (%x+)$")
+    a = tonumber(a, 16)
+    sp:write_u8(0x1FE000, 0); sp:write_u8(0x1FE002, a & 0xFF); sp:write_u8(0x1FE003, a >> 8)
+    sp:write_u8(0x1FE000, 2)
+    for k = 1, #hex, 4 do
+      sp:write_u8(0x1FE002, tonumber(hex:sub(k, k + 1), 16)); sp:write_u8(0x1FE003, tonumber(hex:sub(k + 2, k + 3), 16))
+    end
+  end
   if n < 4 then return end
   release()
   local x, y = pos()
   if n % every == 0 then scr:snapshot(string.format("n%05d.png", n)) end
+  if n == tonumber(os.getenv("VRAMAT") or "-1") then  -- VRAMAT: write VRAM to vram.bin and exit (reading disturbs the VDC)
+    local fh = io.open("vram.bin", "wb")
+    sp:write_u8(0x1FE000, 1); sp:write_u8(0x1FE002, 0); sp:write_u8(0x1FE003, 0)
+    sp:write_u8(0x1FE000, 2)
+    for i = 0, 0x7FFF do fh:write(string.char(sp:read_u8(0x1FE002), sp:read_u8(0x1FE003))) end
+    fh:close(); log:close(); m:exit(); return
+  end
+  if n == tonumber(os.getenv("RAMAT") or "-1") then  -- RAMAT: write work RAM to ram.bin
+    local fh = io.open("ram.bin", "wb")
+    for a = tonumber(os.getenv("RAMLO") or "1f0000", 16), tonumber(os.getenv("RAMHI") or "1f1fff", 16) do fh:write(string.char(sp:read_u8(a))) end
+    fh:close()
+  end
   if os.getenv("ZPLOG") then
     log:write(string.format("z %d trg=%02x pc=%04x\n", n, sp:read_u8(0x1f002d), cpu.state["PC"].value))
   end
