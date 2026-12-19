@@ -165,6 +165,9 @@ step of `build.py`; it refuses to write anywhere that is not still `FF` (or zero
   lines, went to ElevenLabs Scribe (about 10 min of audio, 0.3 credit/s). The game
   script settles names and homophones (seisenshu "Holy Player", Chonwa, Arrow 75,
   Seaman Lariat). Whisper also writes text over music ("thanks for watching"); none is kept.
+  ReazonSpeech drops the first words of audio that starts on speech: decode each line's
+  own window (0.5 s before, 0.4 s after) with 0.5 s of silence around it, never its own
+  segments. Scribe hears a short or unclear spot better with about 20 s around it.
   A line wider than 236 px wraps; more than two lines become several screens, the time
   split by length. Cues show `LEAD` frames early, linger `TAIL`, last at least `MIN_LEN`.
   Whisper starts a line 0.28 s before its speech energy rises (median over 224 lines;
