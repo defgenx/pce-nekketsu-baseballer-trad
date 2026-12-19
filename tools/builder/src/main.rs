@@ -1,13 +1,14 @@
-//! Builds Analogue Pocket folders of the English and French Nekketsu Legend Baseballer
-//! from the Japanese disc (CHD, or a cue sheet with its bin files).
+//! Builds the English and French Nekketsu Legend Baseballer from the Japanese disc (CHD,
+//! or a cue sheet with its bin files): a CHD for emulators and Analogue Pocket folders.
 //! The image layout and the patches are described in patches/README.md.
 
 mod bps;
+mod chd_write;
 mod disc;
 
 use std::env;
 use std::fs;
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -22,21 +23,27 @@ struct Options {
     input: Option<PathBuf>,
     out: PathBuf,
     langs: Vec<&'static str>,
+    chd: bool,
+    pocket: bool,
 }
 
 fn usage() -> &'static str {
-    "usage: nekketsu-pocket [DISC] [--lang en|fr|both] [--out DIR]\n\
+    "usage: nekketsu-build [DISC] [--lang en|fr|both] [--format chd|pocket|both] [--out DIR]\n\
      \n\
      DISC is the Japanese disc: a .chd, or a .cue with its .bin files. Without it, the\n\
      program looks for one next to itself and in the current folder.\n\
-     The folders are written under DIR/Assets/pcecd/common/ (DIR defaults to the folder\n\
-     holding the disc): copy that Assets folder to the root of the Pocket's SD card."
+     chd:    DIR/Nekketsu Legend - Baseballer (English).chd, for MAME, MiSTer, RetroArch...\n\
+     pocket: DIR/Assets/pcecd/common/<name>/, a cue with one bin per track; copy that\n\
+             Assets folder to the root of the Pocket's SD card (other emulators open the cue).\n\
+     DIR defaults to the folder holding the disc; --lang defaults to both. Without\n\
+     --format the program asks (and writes both when nobody can answer)."
 }
 
 fn parse_args() -> Result<Options, String> {
     let mut input = None;
     let mut out = None;
     let mut langs = vec!["en", "fr"];
+    let mut format = None;
     let mut args = env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -49,13 +56,44 @@ fn parse_args() -> Result<Options, String> {
                     _ => return Err("--lang takes en, fr or both".into()),
                 }
             }
+            "--format" => {
+                format = Some(match args.next().as_deref() {
+                    Some("chd") => (true, false),
+                    Some("pocket") => (false, true),
+                    Some("both") => (true, true),
+                    _ => return Err("--format takes chd, pocket or both".into()),
+                })
+            }
             "--out" => out = Some(PathBuf::from(args.next().ok_or("--out takes a folder")?)),
             _ if a.starts_with('-') => return Err(format!("unknown option {a}\n\n{}", usage())),
             _ => input = Some(PathBuf::from(a)),
         }
     }
     let out = out.unwrap_or_default();
-    Ok(Options { input, out, langs })
+    let (chd, pocket) = match format {
+        Some(f) => f,
+        None if io::stdin().is_terminal() => ask_format()?,
+        None => (true, true),
+    };
+    Ok(Options { input, out, langs, chd, pocket })
+}
+
+/// Without --format, the person running it chooses.
+fn ask_format() -> Result<(bool, bool), String> {
+    println!("What should be written?");
+    println!("  1. A CHD file (MAME, MiSTer, RetroArch...)");
+    println!("  2. Analogue Pocket folders (a cue with one bin per track)");
+    println!("  3. Both");
+    print!("Choice [1-3]: ");
+    io::stdout().flush().ok();
+    let mut line = String::new();
+    io::stdin().lock().read_line(&mut line).map_err(|e| e.to_string())?;
+    match line.trim() {
+        "1" => Ok((true, false)),
+        "2" => Ok((false, true)),
+        "3" => Ok((true, true)),
+        _ => Err("answer 1, 2 or 3".into()),
+    }
 }
 
 /// Disc images in the program's folder and the current folder.
@@ -134,16 +172,26 @@ fn run(opts: &Options) -> Result<(), String> {
         };
         println!("Patching ({lang})");
         let target = bps::apply(&image.data, patch)?;
-        let dir = common.join(name);
-        disc::write_split(&dir, name, &target, &image.tracks)?;
-        println!("  wrote {}", dir.display());
+        if opts.chd {
+            fs::create_dir_all(&base).map_err(|e| format!("{}: {e}", base.display()))?;
+            let file = base.join(format!("{name}.chd"));
+            chd_write::write(&file, &target, &image.tracks)?;
+            println!("  wrote {}", file.display());
+        }
+        if opts.pocket {
+            let dir = common.join(name);
+            disc::write_split(&dir, name, &target, &image.tracks)?;
+            println!("  wrote {}", dir.display());
+        }
     }
-    println!(
-        "\nDone. Copy the Assets folder from {} to the root of the Pocket's SD card.\n\
-         The PC Engine CD core also needs the Super System Card 3.0 BIOS, placed as its \
-         instructions say.",
-        base.display()
-    );
+    println!("\nDone.");
+    if opts.pocket {
+        println!(
+            "Pocket: copy the Assets folder from {} to the root of the SD card.",
+            base.display()
+        );
+    }
+    println!("Every emulator needs the Super System Card 3.0 BIOS.");
     Ok(())
 }
 

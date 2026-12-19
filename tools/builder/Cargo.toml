@@ -1,8 +1,9 @@
 [package]
-name = "nekketsu-pocket"
-version = "0.1.0"
+name = "nekketsu-build"
+version = "0.2.0"
 edition = "2024"
 
 [dependencies]
 chd = "0.4"
 crc32fast = "1.5.6"
+sha1 = "0.10"

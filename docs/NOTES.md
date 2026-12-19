@@ -301,12 +301,15 @@ is reached only after the intro (~10 min at -nothrottle).
   names, quiz, in-place text, small-font tiles, then the pair hook (last: the pair table
   holds exactly the pairs the texts use). `chdman createcd` makes the CHD for MAME.
 - `tools/mkbps.py work/game.bin work/game_LANG.bin patches/…_LANG.bps` writes a patch
-  (`--apply` checks it). `tools/pocket/` (Rust) embeds both patches at build time, so
-  regenerate them before building it; it rebuilds the chdman single image from the CHD
-  or a cue (CHD audio is big-endian, tracks padded to 4 frames), checks CRC32 `820B10F0`
-  and splits the patched image at each track's first stored frame.
-  `.github/workflows/pocket.yml` builds it on each published release and attaches the
-  binaries (run it by hand with a tag for an existing release).
+  (`--apply` checks it). `tools/rebuild.sh` runs every check, merge, build and patch
+  for both languages, then builds `tools/builder/` (Rust, `nekketsu-build`), which
+  embeds both patches. It rebuilds the chdman single image from the CHD or a cue (CHD
+  audio is big-endian, tracks padded to 4 frames), checks CRC32 `820B10F0`, and writes
+  the patched image as an uncompressed CHD v5 (`chd_write.rs`, track types `MODE1_RAW`
+  / `AUDIO`, metadata strings as chdman writes them) and/or as Pocket split bins.
+  `NEKKETSU_JP_CHD=… cargo test --release -- --ignored` rewrites the Japanese disc and
+  must give back its SHA1s. `.github/workflows/builder.yml` builds it on each published
+  release and attaches the binaries (run it by hand with a tag for an existing release).
 - Commentary (sector 566): the dictionary pool and the name tables must each stay
   contiguous (a length is the next pointer minus this one); messages are individually
   pointed. `tools/cmsginsert.py` splits segments into shared dictionary pieces (all but

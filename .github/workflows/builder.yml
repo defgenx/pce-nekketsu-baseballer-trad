@@ -1,6 +1,6 @@
-# Builds tools/pocket for macOS (universal), Windows and Linux and attaches the binaries
-# to a release. The binaries embed the patches of the commit they are built from.
-name: Pocket builder
+# Builds tools/builder (nekketsu-build) for macOS (universal), Windows and Linux and attaches
+# the binaries to a release. They embed the patches of the commit they are built from.
+name: Builder
 
 on:
   release:
@@ -23,39 +23,39 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            asset: nekketsu-pocket-macos
+            asset: nekketsu-build-macos
           - os: windows-latest
-            asset: nekketsu-pocket-windows.exe
+            asset: nekketsu-build-windows.exe
           - os: ubuntu-latest
-            asset: nekketsu-pocket-linux
+            asset: nekketsu-build-linux
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - name: Build (macOS, arm64 + x86_64)
         if: runner.os == 'macOS'
-        working-directory: tools/pocket
+        working-directory: tools/builder
         run: |
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           cargo build --release --locked --target aarch64-apple-darwin
           cargo build --release --locked --target x86_64-apple-darwin
           lipo -create -output "$GITHUB_WORKSPACE/${{ matrix.asset }}" \
-            target/aarch64-apple-darwin/release/nekketsu-pocket \
-            target/x86_64-apple-darwin/release/nekketsu-pocket
+            target/aarch64-apple-darwin/release/nekketsu-build \
+            target/x86_64-apple-darwin/release/nekketsu-build
       - name: Build (Windows)
         if: runner.os == 'Windows'
-        working-directory: tools/pocket
+        working-directory: tools/builder
         shell: bash
         run: |
           cargo build --release --locked
-          cp target/release/nekketsu-pocket.exe "$GITHUB_WORKSPACE/${{ matrix.asset }}"
+          cp target/release/nekketsu-build.exe "$GITHUB_WORKSPACE/${{ matrix.asset }}"
       - name: Build (Linux, static)
         if: runner.os == 'Linux'
-        working-directory: tools/pocket
+        working-directory: tools/builder
         run: |
           sudo apt-get install -y musl-tools
           rustup target add x86_64-unknown-linux-musl
           cargo build --release --locked --target x86_64-unknown-linux-musl
-          cp target/x86_64-unknown-linux-musl/release/nekketsu-pocket "$GITHUB_WORKSPACE/${{ matrix.asset }}"
+          cp target/x86_64-unknown-linux-musl/release/nekketsu-build "$GITHUB_WORKSPACE/${{ matrix.asset }}"
       - name: Attach to the release
         shell: bash
         env:
