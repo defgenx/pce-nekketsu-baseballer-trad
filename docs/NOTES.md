@@ -57,7 +57,9 @@ Commands carry no inline argument; their values come from RAM: `81` player name
 
 5. **Small 8×8 font, one byte per character, `00`-terminated** — field menu, item and
    skill names, roster. Tiles: disc sector 74, 32 bytes per code, shown as VRAM tile
-   `0x200 + code`. Codes `10`–`19` digits, `21`–`3A` A–Z, `40` space, `41`–`46` 。「」、・×,
+   `0x200 + code`; sectors 98, 586 and 15116 hold identical copies (a battle loads one), and
+   `tools/build.py` writes the Latin glyphs into all four. Sector 1590 has the same codes up
+   to `3F` and a picture in the kana slots, so it keeps its tiles. Codes `10`–`19` digits, `21`–`3A` A–Z, `40` space, `41`–`46` 。「」、・×,
    `47`–`50` small kana and ー, `51`–`7D` あ…わん, `7E`–`96` voiced kana (`96` ゔ).
    `F0`/`F1` switch hiragana/katakana (the tiles are katakana-shaped), `F2` advance.
    Tables in sectors 46–47 and labels inline in the overlay at sectors 571–573

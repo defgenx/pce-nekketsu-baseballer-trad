@@ -58,6 +58,7 @@ QUIZ_WIDTH = 28     # 14 words, two characters each
 
 # Menu cursor (UI tile 0x202): the game's 7-row arrow, and a 5-row one for tile rows 0-4,
 # level with the Latin text. Rows are colour-2 masks on colour 3; see docs/NOTES.md "Pair font".
+SMALLFONT_COPIES = [74, 98, 586, 15116]
 CURSOR_OLD = [0x40, 0x70, 0x7C, 0x7E, 0x7C, 0x70, 0x40, 0x00]
 CURSOR_NEW = [0x40, 0x70, 0x7C, 0x70, 0x40, 0x00, 0x00, 0x00]
 
@@ -77,6 +78,21 @@ def cursor_tiles(iso):
     if n != 5:
         raise ValueError('expected 5 cursor tiles, found %d' % n)
     return n
+
+
+def smallfont_tiles(iso):
+    """Write the Latin glyphs into each sector that starts with the sector-74 font.
+    Sector 1590 shares only its first codes (a picture fills the kana slots): left alone."""
+    n = 0x97 * 32
+    at0 = smallfont.FONT_SECTOR * SECTOR
+    old = bytes(iso[at0:at0 + n])
+    new = smallfont.build_tiles(old)
+    found = [s for s in range(len(iso) // SECTOR) if iso[s * SECTOR:s * SECTOR + n] == old]
+    if found != SMALLFONT_COPIES:
+        raise ValueError('small-font copies moved: %s' % found)
+    for s in found:
+        put(iso, s * SECTOR, new)
+    return len(found)
 
 
 def build(iso, strings, lang):
@@ -123,10 +139,8 @@ def build(iso, strings, lang):
     for at, data in ovltext.build_inplace(bytes(orig_iso), strings, lang, font).items():
         put(iso, at, data)
 
-    # Small-font tiles.
-    at = smallfont.FONT_SECTOR * SECTOR
-    n = 0x97 * 32
-    put(iso, at, smallfont.build_tiles(bytes(iso[at:at + n])))
+    # Small-font tiles, in every copy of the font (the battle loads its own).
+    report['small-font copies'] = smallfont_tiles(iso)
 
     # Menu cursor tile, in every copy of the UI tile set.
     report['cursor tiles'] = cursor_tiles(iso)
